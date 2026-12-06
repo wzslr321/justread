@@ -1,8 +1,8 @@
 # JustRead
 
-Ask Claude for something to read. JustRead opens one card with a time estimate, a link to the original and buttons for your current interests. The starter collection has 19 Polish reading notes on agent evals and software factories. Most originals are in English.
+Ask Claude for something to read and scroll through a few picks in the chat. Each one has a time estimate, a short description and a link to the original. The starter collection has 19 Polish reading notes on agent evals and software factories. Most originals are in English.
 
-<img src="preview.png" width="360" alt="A JustRead card with focus buttons, a short reading and its source.">
+<img src="preview.png" width="360" alt="JustRead showing focus buttons above a scrollable list of readings.">
 
 ## Add to Claude Desktop
 
@@ -10,7 +10,7 @@ Ask Claude for something to read. JustRead opens one card with a time estimate, 
 2. Open it in Claude Desktop and leave the optional profile blank. You can also install it from the [Extensions settings](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop).
 3. In a chat, ask **“Use JustRead. I have two minutes. How does hardware affect agent evals?”**
 
-Choose a focus to change topics, **Do 5 min** for a short piece or **Daj inną** for the next one. Your question and the interests in your profile guide the selection. [Set your own focuses and sources](docs/personalize.md)
+Start with up to three picks. Scroll down for the next three, or select **Pokaż więcej**. Tap a focus to switch topics or **Do 5 min** for shorter reads. Your question and the interests in your profile guide the selection. [Set your own focuses and sources](docs/personalize.md)
 
 ## Use it on your phone
 
@@ -27,4 +27,6 @@ npm test
 npm run package:desktop
 ```
 
-For a local stdio client, run `npm run build` once and use `node server.mjs` as its command. The widget uses Preact and [Basecoat UI](https://basecoatui.com/) and ships inside the extension. `npm run eval` runs the recommendation checks against the starter collection.
+The app, MCP server and tests use strict TypeScript. The card is built with [Radix Themes](https://www.radix-ui.com/themes) and bundled into the desktop extension. `npm run typecheck` checks the whole project. `npm run eval` runs the recommendation checks against the starter collection.
+
+For a local stdio client, run `npm run build`, then configure Node with `--import tsx` and the path to `server.ts`, using the project directory as the working directory. The desktop extension includes the compiled server.

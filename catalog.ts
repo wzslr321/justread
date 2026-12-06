@@ -3,30 +3,36 @@ import { readFile } from "node:fs/promises";
 import { dirname, isAbsolute, resolve } from "node:path";
 import { promisify } from "node:util";
 import { z } from "zod";
-import { createReader } from "./selection.mjs";
+import { createReader } from "./selection.ts";
 import starterCatalog from "./readings.json" with { type: "json" };
 import starterProfile from "./profile.example.json" with { type: "json" };
 
 const run = promisify(execFile);
 const pathOrArg = z.string().min(1);
-const configSchema = z.strictObject({
-  catalogFile: pathOrArg.optional(),
-  context: z.union([
-    z.strictObject({ file: pathOrArg }),
-    z.strictObject({ command: z.array(pathOrArg).min(1) })
-  ]).optional()
-});
+const provider = z.union([
+  z.strictObject({ file: pathOrArg }),
+  z.strictObject({ command: z.tuple([pathOrArg], pathOrArg) }),
+]);
+const config = z.strictObject({ catalogFile: pathOrArg.optional(), context: provider.optional() });
 const profileFence = /^```reading-profile[^\S\r\n]*\r?\n([\s\S]*?)^```[^\S\r\n]*\r?$/m;
 
-async function providerProfile(context, directory) {
+async function providerProfile(
+  context: z.infer<typeof provider> | undefined,
+  directory: string,
+): Promise<unknown> {
   if (!context) return starterProfile;
-  let content;
-  if (context.file) {
+  let content: string;
+  if ("file" in context) {
     content = await readFile(resolve(directory, context.file), "utf8");
   } else {
     const [program, ...args] = context.command;
-    const { stdout } = await run(program, args, { cwd: directory, timeout: 8000, maxBuffer: 256 * 1024 });
-    content = stdout;
+    const result = await run(program, args, {
+      cwd: directory,
+      timeout: 8000,
+      maxBuffer: 256 * 1024,
+      encoding: "utf8",
+    });
+    content = result.stdout;
   }
   return JSON.parse(profileFence.exec(content)?.[1] ?? content);
 }
@@ -36,18 +42,21 @@ export async function loadReader(path = process.env.READING_CONFIG) {
   if (!isAbsolute(path)) throw new Error("READING_CONFIG must be an absolute path.");
   const content = await readFile(path, "utf8");
   const block = profileFence.exec(content)?.[1];
-  const input = JSON.parse(block ?? content);
-  if (block !== undefined || input?.focuses !== undefined) {
-    if (input?.context !== undefined || input?.catalogFile !== undefined) {
+  const input: unknown = JSON.parse(block ?? content);
+  const object = typeof input === "object" && input !== null;
+  if (block !== undefined || (object && "focuses" in input)) {
+    if (object && ("context" in input || "catalogFile" in input)) {
       throw new Error("Provide either a reading profile or an adapter configuration.");
     }
     return createReader(input, starterCatalog);
   }
-  const { catalogFile, context } = configSchema.parse(input);
+  const { catalogFile, context } = config.parse(input);
   const directory = dirname(path);
   const [profile, catalog] = await Promise.all([
     providerProfile(context, directory),
-    catalogFile ? readFile(resolve(directory, catalogFile), "utf8").then(JSON.parse) : starterCatalog
+    catalogFile
+      ? readFile(resolve(directory, catalogFile), "utf8").then((json): unknown => JSON.parse(json))
+      : starterCatalog,
   ]);
   return createReader(profile, catalog);
 }
