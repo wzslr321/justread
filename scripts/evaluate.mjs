@@ -1,16 +1,17 @@
-import { readFile } from "node:fs/promises";
-import { listReadingCandidates, selectReading } from "../catalog.mjs";
+import { createReader } from "../selection.mjs";
+import profile from "../profile.example.json" with { type: "json" };
+import catalog from "../readings.json" with { type: "json" };
+import cases from "./fixtures/reading-intents.json" with { type: "json" };
 
-const cases = JSON.parse(await readFile(new URL("./fixtures/reading-intents.json", import.meta.url), "utf8"));
+const reader = createReader(profile, catalog);
 let baselineHits = 0;
 let intentHits = 0;
 let shortlistHits = 0;
 for (const item of cases) {
-  const options = { publicDemo: true };
-  const baseline = await selectReading({ focus: item.focus }, options);
+  const baseline = reader.recommend({ focus: item.focus });
   const request = { focus: item.focus, intent: item.intent };
-  const reading = await selectReading(request, options);
-  const shortlist = await listReadingCandidates(request, options);
+  const reading = reader.recommend(request);
+  const shortlist = reader.shortlist(request);
   const rank = shortlist.candidates.findIndex(candidate => item.relevant.includes(candidate.id)) + 1;
   shortlistHits += Number(rank >= 1 && rank <= 3);
   const baseId = baseline.article?.id;

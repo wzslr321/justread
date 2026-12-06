@@ -3,8 +3,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import metadata from "./package.json" with { type: "json" };
 
-// Older conversation cards can still request this resource by its original URI.
-const widgetUri = "ui://reading/pilot-v2.html";
+const widgetUri = "ui://justread/card-v3.html";
 const focusList = z.array(z.object({ id: z.string(), label: z.string() }));
 const article = z.object({
   id: z.string(), title: z.string(), source: z.string(), format: z.string(),
@@ -48,17 +47,20 @@ export function createReadingServer({ recommend, shortlist, widgetHtml, readings
   const server = new McpServer({ name: "justread", title: "JustRead", version: metadata.version }, serverOptions);
   const destinations = [...new Set(readings.flatMap(item => [item.url, ...(item.links ?? []).map(link => link.url)])
     .map(url => new URL(url).origin))];
-  registerAppResource(server, "reading-card", widgetUri, {
-    description: "Interactive reading recommendation, focus selector and saved readings."
-  }, async () => ({ contents: [{
-    uri: widgetUri, mimeType: RESOURCE_MIME_TYPE, text: widgetHtml,
-    _meta: { ui: { csp: { connectDomains: [], resourceDomains: [] } },
-      "openai/widgetCSP": { connect_domains: [], resource_domains: [], redirect_domains: destinations } }
-  }] }));
+  // Existing conversations may still request the 0.2 resource by its old URI.
+  for (const [name, uri] of [["reading-card", widgetUri], ["reading-card-v2", "ui://reading/pilot-v2.html"]]) {
+    registerAppResource(server, name, uri, { description: "Interactive reading card." }, async () => ({
+      contents: [{
+        uri, mimeType: RESOURCE_MIME_TYPE, text: widgetHtml,
+        _meta: { ui: { csp: { connectDomains: [], resourceDomains: [] } },
+          "openai/widgetCSP": { connect_domains: [], resource_domains: [], redirect_domains: destinations } }
+      }]
+    }));
+  }
   registerAppTool(server, "recommend_reading", {
     title: "Recommend a reading",
-    description: "Show one curated reading for 'daj mi artykuł', 'coś do poczytania' or 'give me an article'. Honor reading time and focus; include the requested angle as intent. For nuanced requests, first inspect list_reading_candidates and supply the best grounded readingId. For another card pass shown IDs in exclude.",
-    inputSchema: input.extend({ readingId: z.string().min(1).max(100).optional().describe("Exact eligible ID returned by this reader, including a saved reading.") }),
+    description: "Open a reading card when the user asks for something to read. Pass their question as intent and their time budget as maxMinutes. For a specific question, compare the shortlist first and pass its best readingId.",
+    inputSchema: input.extend({ readingId: z.string().min(1).max(100).optional().describe("An exact eligible reading ID from the shortlist.") }),
     outputSchema: selectionSchema, annotations,
     _meta: { ui: { resourceUri: widgetUri, visibility: ["model", "app"] } }
   }, async args => {
@@ -69,7 +71,7 @@ export function createReadingServer({ recommend, shortlist, widgetHtml, readings
   });
   server.registerTool("list_reading_candidates", {
     title: "Compare possible readings",
-    description: "Use for specific interests, examples or trade-offs. Read the candidate angles and choose a suitable ID using the conversation. Show that ID through recommend_reading. If none address the question, say so. For a simple request just call recommend_reading.",
+    description: "Compare readings for a specific question or interest. Use recommend_reading to show the chosen ID.",
     inputSchema: input, outputSchema: shortlistSchema, annotations
   }, async args => {
     try {

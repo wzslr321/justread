@@ -39,7 +39,6 @@ async function writeDependencyNotices(inputs) {
 try {
   const serverDirectory = join(content, "server");
   await mkdir(join(serverDirectory, "dist"), { recursive: true });
-  await mkdir(join(serverDirectory, "hosting"), { recursive: true });
   const bundled = await build({
     absWorkingDir: project,
     entryPoints: ["server.mjs"],
@@ -52,17 +51,9 @@ try {
     legalComments: "inline",
     banner: { js: 'import { createRequire as createBundledRequire } from "node:module"; const require = createBundledRequire(import.meta.url);' }
   });
-  // Only release assets explicitly named here can enter the extension.
-  for (const asset of ["readings.json", "profile.example.json", "dist/widget.html", "dist/try.html", "hosting/connect.html"]) {
-    await copyFile(join(project, asset), join(serverDirectory, asset));
-  }
-  const widgetDependencies = await build({
-    absWorkingDir: project, entryPoints: ["widget.js"], platform: "browser",
-    bundle: true, write: false, metafile: true
-  });
-  await writeDependencyNotices([
-    ...Object.keys(bundled.metafile.inputs), ...Object.keys(widgetDependencies.metafile.inputs)
-  ]);
+  await copyFile(join(distribution, "widget.html"), join(serverDirectory, "dist/widget.html"));
+  const widgetInputs = await readJson(join(distribution, "widget-inputs.json"));
+  await writeDependencyNotices([...Object.keys(bundled.metafile.inputs), ...widgetInputs]);
   const manifest = {
     manifest_version: "0.3",
     name: metadata.name,

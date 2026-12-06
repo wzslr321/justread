@@ -8,7 +8,7 @@ const httpsUrl = z.url().refine(value => {
 });
 const text = z.string().trim().min(1);
 const source = z.object({ label: text, url: httpsUrl });
-export const readingSchema = z.object({
+const readingSchema = z.object({
   id, topics: z.array(id).min(1), title: text, source: text,
   format: text, minutes: z.number().int().positive(), description: text,
   url: httpsUrl, links: z.array(source).optional(),
@@ -37,7 +37,6 @@ function prepareReadings(profile, catalog, { focus, length = "any", maxMinutes, 
   const skip = new Set([...profile.read, ...exclude]);
   const topics = new Set(active.topics ?? [active.id]);
   const byId = new Map(catalog.map(entry => [entry.id, entry]));
-  // An editor or context provider can promote individual readings across sources and topics.
   const picks = active.picks.map(pick => byId.get(pick)).filter(Boolean);
   const candidates = [...new Set([...picks, ...catalog.filter(entry => entry.topics.some(topic => topics.has(topic)))])];
   // Calculate evidence against the whole focus first. Exclusions and time limits

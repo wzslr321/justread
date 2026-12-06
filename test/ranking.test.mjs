@@ -1,14 +1,10 @@
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { test } from "node:test";
-import { selectReading } from "../catalog.mjs";
 import { createReader } from "../selection.mjs";
+import catalog from "../readings.json" with { type: "json" };
+import profile from "../profile.example.json" with { type: "json" };
 
-const catalog = JSON.parse(await readFile(new URL("../readings.json", import.meta.url), "utf8"));
-const publicProfile = JSON.parse(await readFile(new URL("../profile.example.json", import.meta.url), "utf8"));
-const reader = createReader(publicProfile, catalog);
+const reader = createReader(profile, catalog);
 
 test("the same focus supports distinct, concrete reading requests in Polish and English", () => {
   const examples = [
@@ -70,29 +66,4 @@ test("operator-supplied catalogues work without translations, predeclared topics
   const result = reader.recommend({ intent: "carbonate buffer" });
   assert.equal(result.article.id, "water");
   assert.equal(result.rationale, result.article.description);
-});
-
-test("an installation can select a standalone JSON profile or a fenced Markdown profile", async t => {
-  const dir = await mkdtemp(join(tmpdir(), "direct-reading-profile-"));
-  const previous = process.env.READING_CONFIG;
-  t.after(async () => {
-    if (previous === undefined) delete process.env.READING_CONFIG;
-    else process.env.READING_CONFIG = previous;
-    await rm(dir, { recursive: true, force: true });
-  });
-  const path = join(dir, "context");
-  process.env.READING_CONFIG = path;
-  const profile = JSON.stringify({ focuses: [{ id: "picks", label: "My picks", picks: ["infra-noise"] }] });
-  const fence = "`".repeat(3);
-  for (const text of [profile, ["private prose", fence + "reading-profile", profile, fence].join("\n")]) {
-    await writeFile(path, text);
-    const result = await selectReading();
-    assert.equal(result.article.id, "infra-noise");
-    assert.doesNotMatch(JSON.stringify(result), /private prose/);
-  }
-  for (const invalid of ["{", '{"focuses":[]}', '{"focuses":[],"context":{"file":"other"}}', "plain note"]) {
-    await writeFile(path, invalid);
-    await assert.rejects(selectReading());
-    assert.equal((await selectReading({}, { publicDemo: true })).activeFocus, "agent-evals");
-  }
 });

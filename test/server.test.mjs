@@ -1,12 +1,10 @@
 import assert from "node:assert/strict";
-import { once } from "node:events";
-import { spawn } from "node:child_process";
-import { createServer } from "node:net";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import { unstable_startWorker as startWorker } from "wrangler";
 import { RESOURCE_MIME_TYPE } from "@modelcontextprotocol/ext-apps/server";
 
 const serverPath = fileURLToPath(new URL("../server.mjs", import.meta.url));
@@ -62,26 +60,23 @@ test("stdio serves an MCP Apps card, structured suggestions and text fallback", 
   }));
 });
 
-test("public demo HTTP ignores private configuration and refuses foreign origins", { timeout: 15000 }, async t => {
-  // Reserve a free ephemeral port, then start the server there.
-  const reservation = createServer();
-  reservation.listen(0, "127.0.0.1");
-  await once(reservation, "listening");
-  const { port } = reservation.address();
-  await new Promise(resolve => reservation.close(resolve));
-  const child = spawn(process.execPath, [serverPath, "--public-demo"], {
-    env: { PORT: String(port), PATH: process.env.PATH, READING_CONFIG: "/missing/private-test-config.json" },
-    stdio: ["ignore", "ignore", "pipe"]
+test("the hosted Claude connector serves the starter collection over MCP", { timeout: 30000 }, async t => {
+  const worker = await startWorker({
+    config: "wrangler.jsonc",
+    bindings: { READING_CONFIG: { type: "plain_text", value: "/missing/private-profile.json" } },
+    build: { custom: { command: "" } }, // npm pretest already built the widget.
+    dev: { persist: false, watch: false, inspector: false, logLevel: "error", server: { port: 0 } }
   });
-  const closed = once(child, "close");
-  t.after(async () => { child.kill(); await closed; });
-  const chunks = [];
-  for await (const chunk of child.stderr.iterator({ destroyOnReturn: false })) {
-    chunks.push(chunk);
-    if (Buffer.concat(chunks).toString().includes("MCP listening")) break;
+  t.after(() => worker.dispose());
+  const origin = await worker.url;
+  const endpoint = new URL("/mcp", origin);
+  for (const path of ["/", "/try", "/try/card"]) {
+    assert.equal((await fetch(new URL(path, origin))).status, 404);
   }
-  const url = new URL(`http://127.0.0.1:${port}/mcp`);
-  await checkReadingApp(new StreamableHTTPClientTransport(url));
-  const invalidOrigin = await fetch(url, { method: "POST", headers: { Origin: "https://example.org" } });
-  assert.equal(invalidOrigin.status, 403);
+  assert.equal((await fetch(endpoint)).status, 405);
+  const denied = await fetch(endpoint, { method: "POST", headers: { Origin: "https://example.org" } });
+  assert.equal(denied.status, 403);
+  await checkReadingApp(new StreamableHTTPClientTransport(endpoint, {
+    requestInit: { headers: { Origin: "https://claude.ai" } }
+  }));
 });

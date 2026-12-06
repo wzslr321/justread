@@ -19,7 +19,7 @@ Each focus has a short button `label`. Its `topics` select eligible readings, an
 }
 ```
 
-To make another button, add a focus with a unique lowercase, hyphenated ID. The starter topic IDs are `agent-evals` and `software-factories`. You can include an ordered `picks` array of article IDs on a focus, or add known article IDs to `read` to exclude them across all focuses. A new subject needs readings with a matching topic. [Add readings to your collection](sources.md)
+To make another button, add a focus with a unique lowercase, hyphenated ID. The starter topic IDs are `agent-evals` and `software-factories`. You can include an ordered `picks` array of article IDs on a focus, or add known article IDs to `read` to exclude them across all focuses. A new subject needs readings with a matching topic. Use [readings.json](../readings.json) as a template. Each reading needs a unique `id`, `topics`, `title`, `source`, `format`, `minutes`, `description` and an HTTPS `url`.
 
 If you keep your interests in Markdown, wrap the same JSON in a fenced block labelled `reading-profile` and choose the Markdown file. The reader loads the profile when a recommendation is requested. The chat receives the focus labels, recommended readings, and, for specific requests, a shortlist of candidates.
 
