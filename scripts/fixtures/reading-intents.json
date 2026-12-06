@@ -1,0 +1,10 @@
+[
+  {"focus":"agent-evals","intent":"Czy maintainer zaakceptowałby łatkę, która przeszła testy?","relevant":["metr-mergeable-patches","what-counts-as-done"]},
+  {"focus":"agent-evals","intent":"How much of a leaderboard gap comes from CPU or memory limits?","relevant":["infra-noise"]},
+  {"focus":"agent-evals","intent":"Czy cztery godziny na wykresie oznaczają czas pracy człowieka czy agenta?","relevant":["metr-time-horizon"]},
+  {"focus":"agent-evals","intent":"I care about the cost per run and whether extra reasoning is worth the money.","relevant":["hal-cost"]},
+  {"focus":"agent-evals","intent":"Szukam przykładu poprawnego wyniku liczbowego odrzuconego za zaokrąglenie.","relevant":["anthropic-core-bench"]},
+  {"focus":"agent-evals","intent":"How do you verify that a customer booking was actually changed?","relevant":["what-counts-as-done"]},
+  {"focus":"software-factories","intent":"Co wyszło po skróceniu specyfikacji do kilku linijek w eksperymencie z aplikacją do notatek?","relevant":["ona-spec"]},
+  {"focus":"software-factories","intent":"Where does linting belong in a pipeline that mixes deterministic steps with model calls?","relevant":["stripe-blueprints"]}
+]

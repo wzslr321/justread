@@ -1,0 +1,18 @@
+{
+  "defaultFocus": "judging-the-judge",
+  "focuses": [
+    {
+      "id": "judging-the-judge",
+      "label": "Can I trust the judge?",
+      "topics": ["agent-evals"],
+      "context": "I want practical examples of calibrating an automated judge against human labels and investigating disagreements."
+    },
+    {
+      "id": "automating-delivery",
+      "label": "Which steps should I automate?",
+      "topics": ["software-factories"],
+      "context": "I want to see which decisions engineering teams encode as deterministic steps, such as linting and CI retry limits, and which decisions they leave to an agent."
+    }
+  ],
+  "read": []
+}

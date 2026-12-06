@@ -1,0 +1,32 @@
+{
+  "feeds": [
+    {
+      "name": "METR",
+      "url": "https://metr.org/feed.xml",
+      "topics": ["agent-evals"],
+      "titleIncludes": ["measuring ai uplift", "agentic capability measures", "capability update", "swe-bench", "time horizon", "software development"],
+      "limit": 8
+    },
+    {
+      "name": "Simon Willison",
+      "url": "https://simonwillison.net/tags/evals.atom",
+      "topics": ["agent-evals"],
+      "titleIncludes": ["eval", "benchmark", "agent design", "compilebench", "providers"],
+      "limit": 8
+    },
+    {
+      "name": "LangChain",
+      "url": "https://www.langchain.com/blog/rss.xml",
+      "topics": ["agent-evals"],
+      "titleIncludes": ["eval", "bench", "agent reliability", "agent harness"],
+      "limit": 7
+    },
+    {
+      "name": "LangChain",
+      "url": "https://www.langchain.com/blog/rss.xml",
+      "topics": ["software-factories"],
+      "titleIncludes": ["knowledge factory", "engineering team", "coding agents in production"],
+      "limit": 4
+    }
+  ]
+}

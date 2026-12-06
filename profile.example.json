@@ -1,0 +1,8 @@
+{
+  "defaultFocus": "agent-evals",
+  "focuses": [
+    { "id": "agent-evals", "label": "Agent evals" },
+    { "id": "software-factories", "label": "Software factories" }
+  ],
+  "read": []
+}

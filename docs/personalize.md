@@ -1,0 +1,47 @@
+# Choose your focus buttons
+
+Download the [example profile](../examples/personal-profile.json?raw=true). In Claude Desktop’s JustRead extension settings, select it under **Configuration file**. Ask for a reading in a new chat. You should see **Can I trust the judge?** and **Which steps should I automate?**
+
+Each focus has a short button `label`. Its `topics` select eligible readings, and `context` describes what you want to understand about them. This profile adds one button.
+
+```json
+{
+  "defaultFocus": "judge-disagreements",
+  "focuses": [
+    {
+      "id": "judge-disagreements",
+      "label": "Can I trust the judge?",
+      "topics": ["agent-evals"],
+      "context": "I want cases where an automated judge disagrees with a human reviewer."
+    }
+  ],
+  "read": []
+}
+```
+
+To make another button, add a focus with a unique lowercase, hyphenated ID. The starter topic IDs are `agent-evals` and `software-factories`. You can include an ordered `picks` array of article IDs on a focus, or add known article IDs to `read` to exclude them across all focuses. A new subject needs readings with a matching topic. [Add readings to your collection](sources.md)
+
+If you keep your interests in Markdown, wrap the same JSON in a fenced block labelled `reading-profile` and choose the Markdown file. The reader loads the profile when a recommendation is requested. The chat receives the focus labels, recommended readings, and, for specific requests, a shortlist of candidates.
+
+## Use a personal catalogue or an existing provider
+
+For a custom collection, put `readings.json`, `profile.json` and a `config.json` together. Select `config.json` in the extension. Paths inside it are relative to the config file.
+
+```json
+{
+  "catalogFile": "readings.json",
+  "context": { "file": "profile.json" }
+}
+```
+
+For a profile on another machine, `context.command` can call a provider you already use. This example reads a profile through an existing `reader-host` SSH alias with key-based login.
+
+```json
+{
+  "context": {
+    "command": ["ssh", "-o", "BatchMode=yes", "reader-host", "cat reader/profile.json"]
+  }
+}
+```
+
+Select this config as above, or set `READING_CONFIG` to its absolute path for the Node server. The command should print a profile as JSON or a Markdown `reading-profile` block and finish within eight seconds. Only use configs you trust, because the command runs with your local account’s permissions.

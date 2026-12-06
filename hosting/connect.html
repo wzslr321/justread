@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connect JustRead</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --paper: light-dark(#fffefa, #20231f);
+      --ink: light-dark(#242b24, #f3f4ea);
+      --accent: light-dark(#254f39, #bdddbb);
+      --on-accent: light-dark(#fffefa, #183020);
+      --line: light-dark(#c1cbbd, #657263);
+      font: 16px/1.5 "DM Sans", -apple-system, system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+    }
+    * { box-sizing: border-box; }
+    body { max-width: 34rem; margin: clamp(24px, 7vw, 72px) auto; padding: 0 20px; }
+    h1 { margin: 0; font: 500 2.8rem/1.15 "Iowan Old Style", Charter, Georgia, serif; }
+    h2 { margin: 0 0 .4rem; font-size: 1.15rem; }
+    p { margin: .5rem 0 1rem; }
+    a { color: var(--accent); text-underline-offset: .15em; }
+    .try, button {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 44px; padding: .5rem 1rem; border-radius: 999px;
+      background: var(--accent); color: var(--on-accent); font: inherit; text-decoration: none;
+    }
+    section { border-top: 1px solid var(--line); margin-top: 1.75rem; padding-top: 1.25rem; }
+    label { display: block; font-size: .9rem; margin: .75rem 0 .3rem; }
+    .field { display: flex; gap: 8px; }
+    input { min-width: 0; flex: 1; padding: .55rem; background: transparent; color: inherit; border: 1px solid var(--line); border-radius: .5rem; font: inherit; }
+    button { border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    #status:empty { display: none; }
+    li + li { margin-top: .5rem; }
+    ul { padding-inline-start: 1.25rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>JustRead</h1>
+    <p>Pick a topic and get one article that fits the time you have. The starter collection covers agent evals and software factories, with reading notes in Polish.</p>
+    <a class="try" href="/try">Try a reading</a>
+
+    <section aria-labelledby="connect">
+      <h2 id="connect">Read in your chat</h2>
+      <label for="endpoint">MCP server URL</label>
+      <div class="field">
+        <input id="endpoint" type="url" readonly spellcheck="false">
+        <button id="copy" type="button">Copy URL</button>
+      </div>
+      <p id="status" role="status"></p>
+      <div id="remote-setup">
+        <ul>
+          <li><a href="https://claude.ai/customize/connectors">Claude connectors</a> — add a custom web connector named JustRead and paste the URL. This collection uses no sign-in. On your phone, open the same Claude account and workspace.</li>
+          <li><a href="https://chatgpt.com/plugins">ChatGPT plugins</a> — in a workspace with custom MCP access, choose <strong>Add custom MCP server</strong> and paste the URL. <a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt">Check workspace requirements</a>.</li>
+        </ul>
+        <p>Then ask <strong>“Use JustRead to find me a two-minute read.”</strong></p>
+      </div>
+      <p id="local-setup" hidden>This URL works for local MCP clients. To connect from Claude or ChatGPT on the web, <a href="https://github.com/wzslr321/justread/blob/main/docs/sharing.md">deploy JustRead with HTTPS</a>.</p>
+    </section>
+  </main>
+  <script>
+    const input = document.getElementById("endpoint");
+    const status = document.getElementById("status");
+    input.value = new URL("/mcp", window.location.href).href;
+    if (location.protocol !== "https:" || ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)) {
+      document.getElementById("remote-setup").hidden = true;
+      document.getElementById("local-setup").hidden = false;
+    }
+    document.getElementById("copy").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(input.value);
+        status.textContent = "URL copied.";
+      } catch {
+        input.focus();
+        input.select();
+        status.textContent = "The URL is selected. Use your device’s copy command.";
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+{
+  "name": "justread",
+  "version": "0.2.0",
+  "private": true,
+  "description": "A personal reading queue for Claude, ChatGPT and the web.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node server.mjs",
+    "stdio": "node server.mjs --stdio",
+    "test": "node --test",
+    "package:desktop": "npm run build && node scripts/package-extension.mjs",
+    "discover": "node scripts/discover.mjs",
+    "review": "node scripts/review-discovery.mjs",
+    "import:opml": "node scripts/import-opml.mjs",
+    "eval": "node scripts/evaluate.mjs",
+    "deploy": "wrangler deploy",
+    "preview:worker": "wrangler dev --local",
+    "clip": "node scripts/clip.mjs",
+    "demo": "npm run build && node server.mjs --public-demo",
+    "pretest": "npm run build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/ext-apps": "2.0.4",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "fast-xml-parser": "5.12.1",
+    "proper-lockfile": "4.1.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@cfworker/json-schema": "4.1.8",
+    "esbuild": "0.28.2",
+    "playwright": "1.60.0",
+    "wrangler": "4.171.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wzslr321/justread.git"
+  }
+}
