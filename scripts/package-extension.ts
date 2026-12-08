@@ -31,10 +31,17 @@ const manifest = {
     mcp_config: {
       command: "node",
       args: ["${__dirname}/server/stdio.mjs"],
-      env: { READING_CONFIG: "${user_config.reading_config}" },
+      env: { JUSTREAD_FEED: "${user_config.feed}", READING_CONFIG: "${user_config.reading_config}" },
     },
   },
   user_config: {
+    feed: {
+      type: "string",
+      title: "Your feed address",
+      sensitive: true,
+      required: false,
+      description: "Optional. The address of your own JustRead feed, ending in /mcp/ and your key. Leave blank to read from this computer.",
+    },
     reading_config: {
       type: "file",
       title: "Configuration file",
@@ -45,6 +52,8 @@ const manifest = {
   tools: [
     { name: "show_readings", description: "Open the reading feed." },
     { name: "browse_readings", description: "List the readings in a focus for the model to choose from." },
+    { name: "curation_brief", description: "With your own feed: what an agent reads before it adds readings." },
+    { name: "add_readings", description: "With your own feed: add readings to it." },
   ],
 };
 

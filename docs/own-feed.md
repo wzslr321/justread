@@ -23,6 +23,8 @@ https://justread.<your-subdomain>.workers.dev/mcp/<your key>
 
 On Claude web, open **Customize → Connectors**, add a custom web connector named **JustRead**, paste the address and choose **No sign-in**. [Claude connectors](https://claude.ai/customize/connectors)
 
+Team and Enterprise workspaces let only an owner add connectors, and a connector an owner adds is offered to every member. To keep the feed yours there, use the desktop extension instead: build it with `npm run package:desktop`, install `dist/justread.mcpb` and paste the same address into **Your feed address** in its settings. Claude Desktop then opens your feed, and agents working through that computer can add to it. Phones need a connector.
+
 The key is the only lock. Anyone who has the address can read your feed and add to it, so keep it out of screenshots. To replace it, run `npx wrangler secret put ACCESS_KEY` again and update the connector.
 
 ## Let an agent fill it
