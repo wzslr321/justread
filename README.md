@@ -1,17 +1,21 @@
 # JustRead
 
-**A reading feed for Claude.** A minute to spare? Ask Claude for something worth reading.
+![The JustRead feed in a Claude chat: a 25-second note on a new paper, then a 16-minute article](docs/hero.png)
 
-https://github.com/user-attachments/assets/9b92a9ad-c098-443c-9cb1-52f01c8bcfc9
+**A minute to spare? Ask Claude for something worth reading.**
 
 Your own Claude does the scrolling for you. It goes through arXiv, Hacker News and engineering blogs for the topics you follow and writes up what is worth your time.
 
 - **Shorts** you read on the spot in under a minute, like a post.
 - **Articles** with a note and a reading time, for when you have longer.
 - **Nothing twice.** What you have read does not come back.
-- **Self-filling.** When a topic runs low, Claude looks for more.
+- **Refills itself.** When a topic runs low, the feed asks Claude to find more.
 
-Made for the minutes you would otherwise spend on X or Reddit.
+Made for the minutes you would otherwise spend on X or Reddit. JustRead is an [MCP App](https://modelcontextprotocol.io/extensions/apps/overview): the feed is a real interface that opens inside the conversation, not a wall of text.
+
+**Setup and a first read, in 80 seconds:**
+
+https://github.com/user-attachments/assets/9b92a9ad-c098-443c-9cb1-52f01c8bcfc9
 
 ## Set it up
 
@@ -37,7 +41,9 @@ https://justread.<your-subdomain>.workers.dev
 
 ### 2. Start your feed
 
-Open your Worker's address with `/new` at the end, for example `https://justread.<your-subdomain>.workers.dev/new`, and press **Start a new feed**. Copy the address it shows. It appears only once and works like a password.
+Open your Worker's address with `/new` at the end, for example `https://justread.<your-subdomain>.workers.dev/new`, and press **Start a new feed**.
+
+The page shows your feed's address. Save it in your password manager: it appears only once, it works like a password, and you need it again to add your phone.
 
 ### 3. Install the extension
 
@@ -63,27 +69,37 @@ That is all. From now on, ask **“Show me something to read from JustRead”** 
 
 ## Use it on your phone
 
-The extension works only on your computer. Everywhere else Claude reaches the same Worker through a connector.
+The extension works only in Claude Desktop. On your phone and on the web, Claude reaches the same Worker through a connector.
 
-1. On [claude.ai](https://claude.ai) open **Customize → Connectors → Add → Add custom connector**. Name it JustRead and paste your Worker's address with `/mcp` at the end.
-2. Press **Connect**, choose **Open my feed** and paste your feed's key: the part of your feed's address after `/mcp/`.
+1. On claude.ai or in Claude Desktop open **Customize → Connectors**, click **+ Add**, then **Add custom connector**, and enter your Worker's address with `/mcp` at the end.
+2. Connect it. JustRead asks for your feed's key: the part of your feed's address after `/mcp/`.
 3. Ask for something to read in the Claude app on your phone.
 
-The connector works on your computer too, so after this you can do without the extension. On Team and Enterprise plans only an owner can add a connector, which is why the setup starts with the extension.
+A connector works on your computer too, so after this you can do without the extension. On Team and Enterprise plans only an owner can add a connector, which is why this guide starts with the extension.
 
-## Where your feed lives
+## Where your feed lives, and why
 
-Your feed lives on a server and not in a file on your computer, so that one feed opens everywhere you use Claude: through the extension on your computer, through a connector on your phone.
+Claude on your phone cannot read a file on your laptop. A connector, the thing that brings a tool to Claude on every device, talks to a server on the internet. So your feed lives on one: the Worker you deployed. The extension is the way in that needs nobody's permission, the connector is the convenient one, and the same Worker serves both.
 
-- **In your own Cloudflare account**, on the Worker you deployed. Nobody else runs it.
+- **In your own Cloudflare account.** Nobody else runs it, and the free plan is enough.
+- **One Worker, one feed.** Once your feed exists, nobody can start another on your Worker.
 - **What it keeps:** your focuses, the entries Claude added and which ones you have read. Your chats and files never go there.
-- **Who can open it:** anyone who has your feed's address. Keep it to yourself.
+- **Who can open it:** whoever has your feed's address. Keep it to yourself.
 - **Where new entries come from:** only from your own Claude. It adds them when you ask, when a focus runs low, and when it reads something that fits while working with you.
+
+## What's next
+
+JustRead is a pilot, and a case study in what an MCP App can be.
+
+- **X as a source**, so the posts worth reading arrive without the timeline.
+- **A connector a team adds once**, with a feed for each person.
+
+Ideas and complaints are welcome in the [issues](https://github.com/wzslr321/justread/issues).
 
 ## More
 
-- [One Worker for a whole team, and how feeds and keys work](docs/own-feed.md)
+- [Your Worker and your feed: keys, how the feed fills, what is stored](docs/own-feed.md)
 - [Read from files on your computer instead of a Worker](docs/personalize.md)
 - [How it works and how to develop it](docs/develop.md)
 
-Version 0.0.0, a pilot. The card speaks English and Polish and follows the language of your Claude. A feed also carries a small starter collection on agent evals and software factories, in Polish for now. MIT licensed.
+Version 0.0.0, a pilot. The card speaks English and Polish and follows the language of your Claude. A feed starts with a small collection on agent evals and software factories, in Polish for now. MIT licensed.
