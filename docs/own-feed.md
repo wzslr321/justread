@@ -1,6 +1,6 @@
-# Run JustRead for yourself or your team
+# Your Worker and your feed
 
-Deploy the Worker once. Everyone who connects to it gets a feed of their own: their focuses, the readings an agent adds for them and a memory of what they have seen. Phones and computers open the same feed, newest first.
+A JustRead Worker holds one reader's feed: your focuses, the readings an agent adds for you and a memory of what you have seen. Your computer and your phone open the same feed, newest first.
 
 ## Deploy
 
@@ -10,21 +10,27 @@ npx wrangler login
 npm run deploy
 ```
 
-The first deploy creates two stores in your Cloudflare account: `SHELF` for the feeds and `OAUTH_KV` for connections. If Wrangler asks for their IDs instead, create each with `npx wrangler kv namespace create <name>` and add the ID it prints to `wrangler.jsonc`.
+The first deploy creates two stores in your Cloudflare account: `SHELF` for the feed and `OAUTH_KV` for connections. If Wrangler asks for their IDs instead, create each with `npx wrangler kv namespace create <name>` and add the ID it prints to `wrangler.jsonc`.
 
-## Connect
+## Start your feed
 
-Your address is the one Wrangler printed, followed by `/mcp`:
+Open `/new` on your Worker and press **Start a new feed**. The page shows your feed's address, once:
 
 ```
-https://justread.<your-subdomain>.workers.dev/mcp
+https://justread.<your-subdomain>.workers.dev/mcp/<key>
 ```
 
-On Claude web, open **Customize → Connectors**, add a custom web connector named **JustRead** and paste the address. On Team and Enterprise plans an owner adds it once under **Organization settings → Connectors**, and every member then connects for themselves. [Claude connectors](https://claude.ai/customize/connectors)
+The last part is the feed's key. Nobody signs in: the key is the feed's only lock, and the Worker stores only a digest of it. Keep the address out of screenshots, because whoever has it can read the feed and add to it.
 
-Connecting opens a page with two choices. **Start a new feed** gives you an empty feed over the starter collection and shows its key once. **Open my feed** takes the key of a feed you already have, so the same feed follows you to another account.
+**One Worker, one feed.** Once yours exists, `/new` is closed and nobody can start another on your Worker. One Worker for a whole team, with a feed for each person, is planned for when JustRead is added as a connector.
 
-Nobody signs in. A feed's key is its only lock, and the server stores only a digest of it. Anyone who can reach the address can start a feed, so share it with people you would give one to.
+To choose the key yourself, skip `/new`: run `npx wrangler secret put ACCESS_KEY` and paste a long random string such as the output of `openssl rand -hex 32`. Your feed's address then ends with that key. This is also the way back in after losing a key: a new key opens a new, empty feed.
+
+## Open it
+
+- **Claude Desktop, with the extension.** Install `justread.mcpb` and paste the feed's address into **Your feed address** in the extension's settings.
+- **Everywhere, with a connector.** On claude.ai or in Claude Desktop open **Customize → Connectors**, click **+ Add**, then **Add custom connector**, and enter your Worker's address followed by `/mcp`. When you connect, JustRead asks for your feed's key. On a Worker that has no feed yet it offers to start one and shows the key once. On Team and Enterprise plans only an owner can add a connector.
+- **Scripts and command-line agents.** Give them the feed's address.
 
 ## Your focuses
 
@@ -50,24 +56,12 @@ To fill the feed on a clock instead, ask Claude for a scheduled task, twice a da
 
 `curation_brief` tells the agent what your focuses are, how to write an entry and which pages the catalogue already holds. `add_readings` checks every entry, skips duplicates and reports what it left out.
 
+A scheduled task that curates through the extension runs through that computer, so the computer has to be on.
+
 ## What counts as seen
 
 A short is done when you reach the end of the page it is on. An article is done when you open its note or its original. Articles you have not opened stay in the feed, below newer readings.
 
-## Open a feed without a connector
-
-Some clients cannot show the connect page: the desktop extension, scripts, command-line agents. Give them the address with the feed's key at the end:
-
-```
-https://justread.<your-subdomain>.workers.dev/mcp/<key>
-```
-
-Opening `/new` on the Worker starts a feed and shows this address, so a reader without a connector needs nothing else. In Claude Desktop, install `justread.mcpb` and paste the address into **Your feed address** in the extension's settings. Keep the address out of screenshots: whoever has it can read the feed and add to it.
-
-A scheduled task that curates through the extension runs through that computer, so the computer has to be on.
-
-To choose a key yourself instead of taking a generated one, run `npx wrangler secret put ACCESS_KEY` and paste a long random string such as the output of `openssl rand -hex 24`. That key always opens a feed.
-
 ## What is stored
 
-For each feed, three values in your Cloudflare account: the readings agents added, the IDs of readings its reader has seen and their focuses. Connections are stored as hashes. The starter collection ships inside the Worker.
+Three values in your Cloudflare account: the readings agents added, the IDs of readings you have seen and your focuses. Connections are stored as hashes. The starter collection ships inside the Worker.

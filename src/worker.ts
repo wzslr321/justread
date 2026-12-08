@@ -1,7 +1,7 @@
 /**
- * The server phones reach, as a Cloudflare Worker.
- * /mcp asks every reader to connect, and gives each one a feed of their own on top of the starter collection.
- * /mcp/<key> opens a feed directly, for clients that cannot show a page, and /new starts a feed for them.
+ * The server phones reach, as a Cloudflare Worker. It holds one reader's feed on top of the starter collection.
+ * /new starts that feed, once. /mcp asks a client to connect and takes the feed's key.
+ * /mcp/<key> opens the feed directly, for clients that cannot show a page.
  */
 import { OAuthProvider, type OAuthHelpers } from "@cloudflare/workers-oauth-provider";
 import { createMcpHandler } from "@modelcontextprotocol/server";
@@ -13,16 +13,21 @@ import profile from "../profile.example.json" with { type: "json" };
 import readings from "../readings.json" with { type: "json" };
 
 type Env = {
-  /** Optional: a feed key the owner chose, for a Worker with one reader. */
+  /** Optional: a key the owner chose for the feed, in place of the one /new generates. */
   ACCESS_KEY?: string;
   OAUTH_PROVIDER: OAuthHelpers;
-  SHELF: { get(key: string, type: "json"): Promise<unknown>; put(key: string, value: string): Promise<void> };
+  SHELF: {
+    get(key: string, type: "json"): Promise<unknown>;
+    put(key: string, value: string): Promise<void>;
+    list(options: { prefix: string; limit: number }): Promise<{ keys: unknown[] }>;
+  };
 };
 
 const allowedOrigins = new Set(["https://claude.ai", "https://chatgpt.com"]);
 
 const feedsIn = ({ SHELF, ACCESS_KEY }: Env): Feeds => ({
   exists: async (feed) => (ACCESS_KEY && feed === (await feedId(ACCESS_KEY))) || (await SHELF.get(`feed:${feed}`, "json")) !== null,
+  any: async () => Boolean(ACCESS_KEY) || (await SHELF.list({ prefix: "feed:", limit: 1 })).keys.length > 0,
   create: (feed) => SHELF.put(`feed:${feed}`, JSON.stringify({ created: new Date().toISOString() })),
 });
 
