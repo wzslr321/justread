@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+/* The host marks its theme with data-theme on <html>. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/*
+ * The card wears the host's colours and type, so it looks native in Claude, ChatGPT or any other
+ * MCP Apps host. Its own palette only shows when a host sends none.
+ */
+:root {
+  color-scheme: light dark;
+  --paper: #ffffff;
+  --ink: #1c1b19;
+  --graphite: #65635d;
+  --wash: #f2f1ec;
+  --line: #dcdad1;
+  --alarm: #b3261e;
+}
+:root[data-theme="dark"] {
+  --paper: #1f1e1d;
+  --ink: #f3f1ea;
+  --graphite: #aeaca3;
+  --wash: #2d2c2a;
+  --line: #403f3c;
+  --alarm: #f2b8b5;
+}
+
+/* shadcn's tokens, filled from the host. */
+:root {
+  --background: var(--color-background-primary, var(--paper));
+  --foreground: var(--color-text-primary, var(--ink));
+  --muted: var(--color-background-secondary, var(--wash));
+  --muted-foreground: var(--color-text-secondary, var(--graphite));
+  --accent: var(--muted);
+  --accent-foreground: var(--foreground);
+  --primary: var(--color-background-inverse, var(--foreground));
+  --primary-foreground: var(--color-text-inverse, var(--background));
+  --border: var(--color-border-primary, var(--line));
+  --input: var(--border);
+  --ring: var(--color-ring-primary, var(--muted-foreground));
+  --destructive: var(--color-text-danger, var(--alarm));
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-transparent font-sans text-foreground antialiased;
+  }
+}

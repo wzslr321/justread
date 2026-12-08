@@ -1,10 +1,11 @@
 {
   "name": "justread",
-  "main": "hosting/worker.ts",
+  "main": "src/worker.ts",
   "compatibility_date": "2026-03-01",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "build": { "command": "npm run build" },
   "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }],
+  "kv_namespaces": [{ "binding": "SHELF" }, { "binding": "OAUTH_KV" }],
   "workers_dev": true,
   "minify": true
 }
