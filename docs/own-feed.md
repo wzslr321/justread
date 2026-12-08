@@ -22,9 +22,11 @@ https://justread.<your-subdomain>.workers.dev/mcp/<key>
 
 The last part is the feed's key. Nobody signs in: the key is the feed's only lock, and the Worker stores only a digest of it. Keep the address out of screenshots, because whoever has it can read the feed and add to it.
 
-**One Worker, one feed.** Once yours exists, `/new` is closed and nobody can start another on your Worker. One Worker for a whole team, with a feed for each person, is planned for when JustRead is added as a connector.
+**One Worker, one feed.** Once yours exists, `/new` is closed and nobody can start another on your Worker. Cloudflare's store can take up to a minute to settle, so the door closes within that minute. One Worker for a whole team, with a feed for each person, is planned for when JustRead is added as a connector.
 
-To choose the key yourself, skip `/new`: run `npx wrangler secret put ACCESS_KEY` and paste a long random string such as the output of `openssl rand -hex 32`. Your feed's address then ends with that key. This is also the way back in after losing a key: a new key opens a new, empty feed.
+To choose the key yourself, skip `/new`: run `npx wrangler secret put ACCESS_KEY` and paste a long random string such as the output of `openssl rand -hex 32`. Your feed's address then ends with that key.
+
+Lost the address? It cannot be shown again. Start over: in the Cloudflare dashboard, delete every key that begins with `feed:` from the `SHELF` store, then open `/new`. The old feed's entries go with them.
 
 ## Open it
 
