@@ -10,10 +10,7 @@
     "minutes": 16,
     "description": "Czworo maintainerów z trzech repozytoriów dostało do oceny 296 poprawek agentów. Według oszacowania METR odrzuciliby około połowy tych, które zaliczyły testy SWE-bench Verified. Badacze dołożyli 47 autentycznych, wcześniej zmergowanych PR-ów, żeby sprawdzić, jak konsekwentni są sami recenzenci. Agent miał tylko jedno podejście do każdej poprawki.",
     "url": "https://metr.org/notes/2026-03-10-many-swe-bench-passing-prs-would-not-be-merged-into-main/",
-    "angle": {
-      "pl": "Ocena maintainerów pokazuje, ile zielonych poprawek z SWE-bench nadaje się do przyjęcia po code review.",
-      "en": "Maintainer review measures patch quality beyond passing tests. Blind reviewers decide whether real pull requests are mergeable."
-    }
+    "angle": "Ocena maintainerów pokazuje, ile zielonych poprawek z SWE-bench nadaje się do przyjęcia po code review."
   },
   {
     "id": "what-counts-as-done",
@@ -40,10 +37,7 @@
         "url": "https://metr.org/notes/2026-03-10-many-swe-bench-passing-prs-would-not-be-merged-into-main/"
       }
     ],
-    "angle": {
-      "pl": "Porównanie badań rozdziela trzy miary sukcesu: stan bazy po akcji, powtarzalność w wielu próbach oraz akceptację odbiorcy.",
-      "en": "Three studies compare database outcomes, reliability across repeated attempts and human acceptance. Passing once answers only one of these questions."
-    }
+    "angle": "Porównanie badań rozdziela trzy miary sukcesu: stan bazy po akcji, powtarzalność w wielu próbach oraz akceptację odbiorcy."
   },
   {
     "id": "infra-noise",
@@ -56,10 +50,7 @@
     "minutes": 1,
     "description": "W Terminal-Bench 2.0 Anthropic potraktowało przydział CPU i pamięci jako twardy limit. Część kontenerów ginęła w połowie zadania. Przy trzykrotnym zapasie odsetek błędów infrastruktury spadł z 5,8% do 2,1%, a wzrost wyniku mieścił się jeszcze w granicach szumu. Dopiero większy zapas pozwolił agentowi stosować kosztowniejsze strategie, choćby uruchamiać pamięciożerne zestawy testów. Między skrajnymi konfiguracjami powstało 6 punktów procentowych różnicy. Jeśli zmieniasz model i maszynę w tym samym eksperymencie, sam wynik nie powie, która zmiana pomogła.",
     "url": "https://www.anthropic.com/research/infrastructure-noise",
-    "angle": {
-      "pl": "W Terminal-Bench 2.0 zmiana limitów CPU i pamięci zmieniła wynik tego samego modelu o 6 punktów procentowych. Eksperyment oddziela awarie kontenerów od dodatkowych strategii dostępnych przy wyższych limitach.",
-      "en": "Hardware resources affect benchmark scores. Raising CPU and RAM limits reduces container failures and lets the same model use more expensive strategies."
-    }
+    "angle": "W Terminal-Bench 2.0 zmiana limitów CPU i pamięci zmieniła wynik tego samego modelu o 6 punktów procentowych. Eksperyment oddziela awarie kontenerów od dodatkowych strategii dostępnych przy wyższych limitach."
   },
   {
     "id": "metr-time-horizon",
@@ -72,10 +63,7 @@
     "minutes": 1,
     "description": "METR mierzy długość zadania czasem pracy eksperta. Czterogodzinny horyzont przy progu 50% oznacza, że model ma około 50% szans ukończyć zadanie z badanej puli, które ekspert rozwiązuje w cztery godziny. Sam agent może skończyć znacznie szybciej. Na wykresie możesz porównać horyzonty dla progów 50% i 80%.",
     "url": "https://metr.org/time-horizons/",
-    "angle": {
-      "pl": "Jak odczytać z wykresu METR szansę ukończenia zadania o znanym czasie pracy eksperta?",
-      "en": "Human expert time measures task difficulty. METR's time horizon changes with the reliability threshold and differs from an agent's actual runtime."
-    }
+    "angle": "Jak odczytać z wykresu METR szansę ukończenia zadania o znanym czasie pracy eksperta?"
   },
   {
     "id": "stripe-integration-evals",
@@ -88,10 +76,7 @@
     "minutes": 13,
     "description": "Stripe przygotowało 69 scenariuszy, m.in. rozliczanie za użycie i dzielenie płatności między sprzedawców. Jeden agent odgrywa klienta, drugi ma zbudować integrację. Zespół porównał 14 par model–harness, każdą z wtyczką Stripe i bez niej. Widać, co zmienia dostęp do narzędzi i dlaczego działający checkout to dopiero początek oceny.",
     "url": "https://stripe.dev/blog/stripe-integration-evals-methodology",
-    "angle": {
-      "pl": "Scenariusze płatności, subskrypcji i podziału przychodów pokazują, jak wtyczka i wybór narzędzi wpływają na jakość integracji Stripe.",
-      "en": "Payment integrations test checkout, subscriptions and marketplaces. Stripe compares the same coding harness with and without its documentation plugin."
-    }
+    "angle": "Scenariusze płatności, subskrypcji i podziału przychodów pokazują, jak wtyczka i wybór narzędzi wpływają na jakość integracji Stripe."
   },
   {
     "id": "anthropic-core-bench",
@@ -104,10 +89,7 @@
     "minutes": 25,
     "description": "Na CORE-Bench jedna z poprawnych odpowiedzi liczbowych przepadła przez zaokrąglenie: 96,12 zamiast 96,124991… Autorzy pokazują, jak czytać zapis przebiegu, rozpoznawać błędy gradera i projektować zadania dopuszczające różne poprawne rozwiązania. Dobry punkt wejścia, jeśli układasz własny eval i próbujesz zrozumieć kilka niespodziewanych zer.",
     "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
-    "angle": {
-      "pl": "Zapis przebiegu wyjaśnia, dlaczego grader odrzucił poprawną odpowiedź liczbową. Przydaje się przy diagnozie niespodziewanego zera.",
-      "en": "Read a failing transcript to debug a grader rejecting valid answers because of numerical rounding, ambiguous requirements or stochastic outputs."
-    }
+    "angle": "Zapis przebiegu wyjaśnia, dlaczego grader odrzucił poprawną odpowiedź liczbową. Przydaje się przy diagnozie niespodziewanego zera."
   },
   {
     "id": "hal-cost",
@@ -120,10 +102,7 @@
     "minutes": 30,
     "description": "Autorzy HAL wykonali 21 730 przebiegów na dziewięciu benchmarkach i dziewięciu modelach. Dzięki zapisom wywołań można sprawdzić koszt dodatkowych kroków rozumowania oraz przypadki, w których wyższy reasoning effort obniżał wynik. Artykuł to dobry punkt odniesienia przy wyborze, ile prób i jaki budżet dać każdemu porównywanemu agentowi.",
     "url": "https://arxiv.org/abs/2510.11977",
-    "angle": {
-      "pl": "Porównanie dziewięciu benchmarków łączy koszt wywołań, budżet rozumowania i skuteczność. Pozwala rozważyć, kiedy dopłacanie za kolejne kroki się opłaca.",
-      "en": "Cost versus accuracy across models and reasoning budgets. HAL records token spending and traces to judge whether extra inference is worth the money."
-    }
+    "angle": "Porównanie dziewięciu benchmarków łączy koszt wywołań, budżet rozumowania i skuteczność. Pozwala rozważyć, kiedy dopłacanie za kolejne kroki się opłaca."
   },
   {
     "id": "stripe-factory",
@@ -136,10 +115,7 @@
     "minutes": 9,
     "description": "Obserwator dostaje zapis przebiegu i wyłapuje, gdzie agent wykonawczy krążył po repozytorium lub kolejny raz odkrywał tę samą konwencję. Inżynier poprawia instrukcję dla następnej integracji. Stripe pokazuje, jak utrzymuje ponad sto takich instrukcji w zmieniającym się monorepo. Najciekawszy materiał do poprawy procesu pochodzi także z udanych uruchomień.",
     "url": "https://stripe.dev/blog/stripes-payment-method-factory-orchestrating-agents-for-repeated-custom-integrations",
-    "angle": {
-      "pl": "Obserwator analizuje udane i nieudane integracje, a inżynier aktualizuje instrukcje. Wiedza z jednego przebiegu służy następnemu.",
-      "en": "An observer agent mines transcripts and review comments to maintain reusable instructions across repeated payment integrations."
-    }
+    "angle": "Obserwator analizuje udane i nieudane integracje, a inżynier aktualizuje instrukcje. Wiedza z jednego przebiegu służy następnemu."
   },
   {
     "id": "ona-spec",
@@ -152,10 +128,7 @@
     "minutes": 8,
     "description": "W dziesięciodniowym eksperymencie zespół zlecił agentom aplikację do notatek. Szczegółowa specyfikacja pozwoliła im złożyć całą pierwszą wersję. Późniejsze pięć linijek o bazie danych wystarczyło na działającą funkcję, ale przy wyborze daty i zaznaczaniu elementów wyszły braki. Autorzy opisują również pierwsze trzy dni, podczas których sami pracowali po 8–10 godzin nad zasadami i narzędziami fabryki.",
     "url": "https://ona.com/stories/software-factory-what-we-learned",
-    "angle": {
-      "pl": "Szczegóły specyfikacji i decyzje projektowe z pierwszych dni przekładają się na konkretne braki w gotowym interfejsie aplikacji.",
-      "en": "A short specification produced a working feature with rough interaction design. The builders compare a detailed spec and a five-line brief."
-    }
+    "angle": "Szczegóły specyfikacji i decyzje projektowe z pierwszych dni przekładają się na konkretne braki w gotowym interfejsie aplikacji."
   },
   {
     "id": "stripe-blueprints",
@@ -168,10 +141,7 @@
     "minutes": 9,
     "description": "Uruchomienie lintera po edycji ma przewidywalne miejsce w procesie. Naprawa konkretnego błędu wymaga już decyzji. Stripe pokazuje obie rzeczy na jednym diagramie swojego systemu Minions i wyjaśnia, ile kolejnych podejść do zepsutego testu dopuszcza przed oddaniem sprawy człowiekowi.",
     "url": "https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents-part-2",
-    "angle": {
-      "pl": "Stripe dzieli przepływ na deterministyczne kroki i zadania dla modelu. Lint oraz limit ponowień są zapisane w kodzie.",
-      "en": "Deterministic orchestration keeps lint, CI and retry limits in a state machine. Free-form agent steps handle decisions that require judgment."
-    }
+    "angle": "Stripe dzieli przepływ na deterministyczne kroki i zadania dla modelu. Lint oraz limit ponowień są zapisane w kodzie."
   },
   {
     "id": "notion-new-shape",
@@ -184,10 +154,7 @@
     "minutes": 45,
     "description": "Sto osób może spędzić po godzinie na ulepszaniu własnego agenta od prezentacji. Co się zmieni, jeśli dwie osoby poświęcą po 25 godzin jednemu procesowi, z którego skorzystają wszyscy? Od tego przykładu Notion przechodzi do tego, kto obserwuje kolejne przebiegi i jak zachować to, czego zespół się podczas nich nauczył.",
     "url": "https://www.notion.com/a-new-shape-for-work",
-    "angle": {
-      "pl": "Wspólny warsztat agentów kumuluje poprawki po kolejnych przebiegach. Notion rozważa, kto powinien utrzymywać ten proces w zespole.",
-      "en": "Teams accumulate learning in a shared workflow. Notion discusses ownership and the economics of investing in one factory instead of personal setups."
-    }
+    "angle": "Wspólny warsztat agentów kumuluje poprawki po kolejnych przebiegach. Notion rozważa, kto powinien utrzymywać ten proces w zespole."
   },
   {
     "id": "simon-sql-schema",
@@ -200,10 +167,7 @@
     "minutes": 1,
     "description": "W eksperymencie z Datasette Agent lista tabel nie zawierała nazw kolumn. Tymczasem prompt odradzał ponowne pytanie o znany już schemat. Z zapisu przebiegu wynikało, że model zgadywał nazwy, dostawał błąd SQL i próbował ponownie. Raport agenta podsuwa dwie poprawki. Można dodać nazwy kolumn do listy tabel albo pozwolić modelowi ponownie sprawdzić schemat.",
     "url": "https://simonwillison.net/2026/Jul/2/dspy-datasette-agent-prompts/",
-    "angle": {
-      "pl": "Praktyczny przykład z produkcyjnego promptu. Analiza błędów SQL łączy zgadywanie schematu tabel z brakującymi nazwami kolumn.",
-      "en": "A practitioner inspects a Datasette SQL trace. The agent guesses column names because its database schema listing lacks them and its prompt discourages inspection."
-    }
+    "angle": "Praktyczny przykład z produkcyjnego promptu. Analiza błędów SQL łączy zgadywanie schematu tabel z brakującymi nazwami kolumn."
   },
   {
     "id": "smevals-regrade",
@@ -216,10 +180,7 @@
     "minutes": 2,
     "description": "W smevals wykonanie zadania zapisuje przebieg. Osobne polecenie uruchamia na nim bieżące kryteria oceny. Gdy zmieniasz wymaganie wobec wyniku, możesz ponownie ocenić zebrane odpowiedzi i porównać oceny bez generowania ich od nowa. Willison pokazuje też statyczny raport z własnej małej próby na haiku.",
     "url": "https://simonwillison.net/2026/Jul/31/smevals/",
-    "angle": {
-      "pl": "Rozdzielenie generowania i oceny pozwala porównać wersje kryteriów na dokładnie tych samych odpowiedziach oraz ponownie wykorzystać zapisane przebiegi.",
-      "en": "Regrade saved outputs after a rubric change without rerunning the models. The author shows a small eval suite and a shareable static report."
-    }
+    "angle": "Rozdzielenie generowania i oceny pozwala porównać wersje kryteriów na dokładnie tych samych odpowiedziach oraz ponownie wykorzystać zapisane przebiegi."
   },
   {
     "id": "hamel-judge-disagreement",
@@ -232,10 +193,7 @@
     "minutes": 2,
     "description": "Autorzy proponują oznaczyć ręcznie przykłady poprawne i błędne, następnie obejrzeć konkretne rozbieżności. Jeśli sam ekspert waha się nad werdyktem, warto doprecyzować kryterium. Jeśli decyzje są jasne, można sprawdzić, jaki kontekst miał ekspert, a którego zabrakło sędziemu. Własny judge ma wtedy jedno określone zadanie, np. wykryć niepotrzebną eskalację.",
     "url": "https://hamel.dev/blog/posts/evals-faq/what-should-i-do-when-i-cant-get-my-llm-judge-to-agree-with-human-reviewers.html",
-    "angle": {
-      "pl": "Kalibracja sędziego na etykietach eksperta. Analiza rozbieżności pomaga rozdzielić brak kontekstu od niejasnej definicji sukcesu.",
-      "en": "Calibrating an LLM judge against human labels: inspect disagreements with a subject-matter expert and define a single failure mode."
-    }
+    "angle": "Kalibracja sędziego na etykietach eksperta. Analiza rozbieżności pomaga rozdzielić brak kontekstu od niejasnej definicji sukcesu."
   },
   {
     "id": "wikibench-documentation",
@@ -249,10 +207,7 @@
     "minutes": 6,
     "description": "Osobny agent odpowiada na pytania o repozytorium zamrożone na konkretnym commicie. Badacze mogą dać mu sam kod, wiki albo obie rzeczy, a odpowiedzi ocenić według listy wymaganych faktów. W teście dwóch wersji generatora dokumentacji największa poprawa dotyczyła pytań o pokrycie tematu. Autor wyjaśnia też, jak pytania o konkretny szczegół sprawdzają inną rzecz.",
     "url": "https://www.langchain.com/blog/evaluating-openwiki-with-wikibench",
-    "angle": {
-      "pl": "Ocena przydatności dokumentacji i wyszukiwania faktów w repozytorium za pomocą pytań o kod oraz porównania z grupą bazową.",
-      "en": "Evaluating documentation quality and knowledge retrieval: a reader agent answers questions about a repository with a generated wiki or the source code."
-    }
+    "angle": "Ocena przydatności dokumentacji i wyszukiwania faktów w repozytorium za pomocą pytań o kod oraz porównania z grupą bazową."
   },
   {
     "id": "metr-research-uplift",
@@ -265,10 +220,7 @@
     "minutes": 10,
     "description": "Badacze losowo przydzielili uczestnikom jeden z dwóch modeli i dali im osiem godzin na przyspieszenie tego samego skryptu. Grupa z Fable 5 osiągnęła wynik grupy z Opus 4.6 po około 4,4 godziny aktywnej pracy. Oszacowanie przyspieszenia wyniosło 1,8×, ale 95-procentowy przedział ufności sięgał od 0,98× do 3,7×. Mała próba nie rozstrzyga wielkości efektu, za to pokazuje, jak oddzielić czas badacza od czasu wykonania skryptu.",
     "url": "https://metr.org/notes/2026-11-30-measuring-ai-uplift-on-a-fixed-research-task/",
-    "angle": {
-      "pl": "Eksperyment z losowym przydziałem modelu mierzy produktywność badaczy i niepewność oszacowania przyspieszenia na jednym zadaniu.",
-      "en": "How many working hours did researchers save with AI assistance? A randomized productivity experiment puts a confidence interval on time saved, and compares assisted humans with autonomous runs."
-    }
+    "angle": "Eksperyment z losowym przydziałem modelu mierzy produktywność badaczy i niepewność oszacowania przyspieszenia na jednym zadaniu."
   },
   {
     "id": "strongdm-held-out-stories",
@@ -282,10 +234,7 @@
     "minutes": 1,
     "description": "W StrongDM zespół zaczął opisywać oczekiwania użytkownika jako scenariusze i często przechowywać je poza repozytorium rozwijanym przez agenta. Jeden scenariusz może dopuścić kilka poprawnych dróg. Zespół ogląda wiele przebiegów i ocenia, w ilu z nich użytkownik otrzymał to, czego potrzebował. To relacja twórców z własnego procesu. Nadaje się do przemyślenia szczególnie wtedy, gdy te same narzędzia mogą zmieniać implementację i jej testy.",
     "url": "https://factory.strongdm.ai/",
-    "angle": {
-      "pl": "Niezależne scenariusze akceptacyjne dają fabryce oprogramowania osobny punkt odniesienia, gdy agent edytuje kod wraz z testami.",
-      "en": "Held-out acceptance scenarios protect the independence of verification when a coding agent may edit both the implementation and its tests."
-    }
+    "angle": "Niezależne scenariusze akceptacyjne dają fabryce oprogramowania osobny punkt odniesienia, gdy agent edytuje kod wraz z testami."
   },
   {
     "id": "repeatability-pass-k",
@@ -298,10 +247,7 @@
     "minutes": 2,
     "description": "Wyobraź sobie dziesięć zadań i po trzy próby wykonania każdego. Dla ośmiu zadań przynajmniej jedna próba się udała. Tylko dla trzech udały się wszystkie. W tym przykładzie udział pierwszej grupy wynosi 80%, a drugiej 30%. HumanEval używa pass@k do pytania o co najmniej jedno działające rozwiązanie wśród k kandydatów. Autorzy τ-bench wprowadzili pass^k, by sprawdzić, czy agent dowiezie za każdym razem. Kiedy możesz uruchomić testy i wybrać rozwiązanie, interesuje Cię pierwszy przypadek. Kiedy klient trafia na agenta tylko raz i oczekuje powtarzalnej obsługi, drugi odsłania koszt losowego niepowodzenia.",
     "url": "https://arxiv.org/abs/2107.03374",
-    "angle": {
-      "pl": "Porównanie pass@k i pass^k na policzalnym przykładzie. Jedna metryka nagradza znalezienie rozwiązania w kilku losowaniach, druga mierzy niezawodność między próbami.",
-      "en": "Pass@k versus pass^k: a worked example shows how an agent can pass a task once and fail on reruns, and when reliability matters more than the best of several attempts."
-    },
+    "angle": "Porównanie pass@k i pass^k na policzalnym przykładzie. Jedna metryka nagradza znalezienie rozwiązania w kilku losowaniach, druga mierzy niezawodność między próbami.",
     "links": [
       {
         "label": "HumanEval · pass@k",
@@ -324,9 +270,6 @@
     "minutes": 12,
     "description": "Z 500 zadań SWE-bench Verified autorzy wybrali 138, z którymi model często sobie nie radził. W tej szczególnej próbce co najmniej 59,4% miało wadliwe testy. Osobno badacze sprawdzili, czy modele potrafią odtworzyć znane poprawki na podstawie skąpych wskazówek. To dwie różne przyczyny mylącego wyniku. Najciekawsze jest to, jak test wymagający nieopisanej nazwy funkcji może premiować model, który już widział oryginał.",
     "url": "https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/",
-    "angle": {
-      "pl": "Kiedy model może odtworzyć zapamiętaną poprawkę, wynik benchmarku miesza przeciek danych treningowych z umiejętnością rozwiązania zadania. Audyt pokazuje ten efekt na ukrytych wymaganiach.",
-      "en": "Benchmark contamination and memorization of training data can reward remembered patches. An audit distinguishes leakage from hidden requirements in a selected sample."
-    }
+    "angle": "Kiedy model może odtworzyć zapamiętaną poprawkę, wynik benchmarku miesza przeciek danych treningowych z umiejętnością rozwiązania zadania. Audyt pokazuje ten efekt na ukrytych wymaganiach."
   }
 ]

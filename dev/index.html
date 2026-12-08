@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>JustRead playground</title>
+    <link rel="icon" href="data:," />
+    <style>
+      /* A stand-in for a chat thread, so the card is judged where it will live. */
+      html { background: var(--color-background-primary); color: var(--color-text-primary); font-family: var(--font-sans); }
+      body { margin: 0 auto; max-width: 46rem; padding: 1.25rem 1rem 3rem; }
+      .said { margin: 0 0 1.25rem auto; width: fit-content; max-width: 85%; padding: 0.625rem 0.875rem; border-radius: 1rem; background: var(--color-background-secondary); line-height: 1.45; }
+      iframe { display: block; width: 100%; height: 0; border: 0; }
+      /* What the card last asked the host to do. */
+      output { position: fixed; inset: auto 0 0; padding: 0.5rem 1rem; overflow: hidden; background: var(--color-background-secondary); font: 0.75rem/1.4 ui-monospace, monospace; text-overflow: ellipsis; white-space: nowrap; }
+      output:empty { display: none; }
+    </style>
+  </head>
+  <body>
+    <p class="said">Mam chwilę w tramwaju. Daj mi coś do poczytania.</p>
+    <iframe title="JustRead" sandbox="allow-scripts"></iframe>
+    <output></output>
+    <script type="module" src="./host.ts"></script>
+  </body>
+</html>
