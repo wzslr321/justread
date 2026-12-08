@@ -24,7 +24,7 @@ export function curationBrief({ profile, readings }: Library) {
     "- Read the original first. Every fact and number comes from it. If you could not open it, leave it out.",
     "- Default to a short: a note of 40 to 90 words that is the whole reading. Say what was found or claimed, the number or detail that matters, and what it changes for the focus. A blank line starts a new paragraph. Leave `minutes` out. A `title` is optional: one line that makes the reader stop.",
     "- Make it an article only when the original deserves the reader's time. Set `minutes`, a `title`, a `format` and a one-sentence `angle`. The `description` says what they will take from it.",
-    "- Write in your own words, in the language of the sample below, without hype and without describing the text (\"this article discusses\").",
+    "- Write in your own words, without hype and without describing the text (\"this article discusses\"). Use the language the reader uses with you; if you cannot tell, the language of the sample below.",
     "- `source` is who wrote or published it. `url` is the original, not a page about it.",
     "- `id` is a few lowercase words joined by hyphens. `topics` are those of the focus it serves.",
     ...(sample ? ["", "Sample entry", JSON.stringify(sample, null, 2)] : []),

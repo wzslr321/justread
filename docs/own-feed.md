@@ -26,9 +26,9 @@ Connecting opens a page with two choices. **Start a new feed** gives you an empt
 
 Nobody signs in. A feed's key is its only lock, and the server stores only a digest of it. Anyone who can reach the address can start a feed, so share it with people you would give one to.
 
-## Tell it what you read
+## Your focuses
 
-Ask Claude in a chat:
+The first time you ask for something to read, Claude chooses two or three focuses from what it knows about you and tells you what it chose. To change them, say what you want:
 
 > Use JustRead. Set my focuses to agent evals and Rust compilers. For agent evals I care about how results are verified.
 

@@ -25,7 +25,7 @@ export function openShelf(storage: Storage, starter: { profile: unknown; reading
   async function library(): Promise<Library> {
     const [profile, added, seen] = await Promise.all([storage.get("profile"), list("readings"), list("seen")]);
     const { profile: own, readings } = openLibrary(profile ?? starter.profile, [...added, ...starter.readings]);
-    return { profile: { ...own, read: [...own.read, ...z.array(id).parse(seen)] }, readings };
+    return { profile: { ...own, read: [...own.read, ...z.array(id).parse(seen)] }, readings, unchosen: profile == null };
   }
 
   return {

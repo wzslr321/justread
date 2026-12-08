@@ -25,7 +25,12 @@ export const Profile = z
 
 const Catalogue = z.array(Reading).refine(distinct, "Two readings share an id.");
 
-export type Library = { profile: z.infer<typeof Profile>; readings: Reading[] };
+export type Library = {
+  profile: z.infer<typeof Profile>;
+  readings: Reading[];
+  /** True while a reader with a feed of their own still has the starter focuses. */
+  unchosen?: boolean;
+};
 
 /** A problem with the reader's own files, worded so that it is safe to show in the chat. */
 export class LibraryError extends Error {}

@@ -11,7 +11,7 @@ const CARD = "ui://justread/feed.html";
 
 /** What a model does unasked for a reader who has a feed of their own. Hosts show this to the model in every chat. */
 const STANDING =
-  "JustRead is this person's own reading feed, and you keep it fed as you work with them. When a source you read during any task fits one of their focuses and is worth their time, add it with add_readings; call curation_brief first, once in a conversation. When they say what they want to read more or less of, update their focuses with set_focuses. Add only what you have read.";
+  "JustRead is this person's own reading feed, and you keep it fed as you work with them. When a source you read during any task fits one of their focuses and is worth their time, add it with add_readings; call curation_brief first, once in a conversation. When they say what they want to read more or less of, update their focuses with set_focuses. If they have not chosen focuses yet, choose two or three for them from what you know about them, and say what you chose. Add only what you have read.";
 
 /** With fewer unread shorts than this in a focus, the model is asked to find more. */
 const LOW = 3;
@@ -74,7 +74,10 @@ export function createServer(cardHtml: string, loadLibrary: () => Library | Prom
           shown || "Nothing fits. Try another focus or a longer time limit.",
           // The feed refills when it is opened: the reader sees the card now and finds new shorts next time.
           ...(shelf ? [`Unread in this focus: ${unread.length}, of them ${shorts} shorts.`] : []),
-          ...(shelf && shorts < LOW
+          ...(library.unchosen
+            ? ["This reader has not chosen focuses yet; these are the starter ones. From what you know about them in this conversation and your memory, choose two or three focuses, save them with set_focuses, tell them what you chose and add a first batch: call curation_brief first."]
+            : []),
+          ...(shelf && !library.unchosen && shorts < LOW
             ? ["The feed is running low. Once the card is up, find a few new readings for this focus and add them for next time: call curation_brief first."]
             : []),
         ].join("\n");
