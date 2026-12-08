@@ -174,13 +174,13 @@ test("a Worker holds one feed: /new starts it once and its key opens it from any
   assert.match(second.result, /This Worker already has a feed\./);
 
   // The key opens the same feed for a client that connects.
-  const connected = await connectReader(base, { feed: "existing", key: address.split("/").at(-1)! });
+  const connected = await connectReader(base, { key: address.split("/").at(-1)! });
   t.after(() => connected.client?.close());
   assert.match(connected.page, /Connect Test &#60;client&#62; to JustRead/, "the page names the app, escaped");
   assert.match(connected.page, /client\.example/, "and says where access goes");
   assert.equal(await firstShown(connected.client!), "fresh-post");
 
-  const stranger = await connectReader(base, { feed: "existing", key: "not-a-key" });
+  const stranger = await connectReader(base, { key: "not-a-key" });
   assert.equal(stranger.client, undefined);
   assert.match(stranger.result, /No feed has this key\./);
   assert.equal((await fetch(new URL("/mcp/not-a-key", base), { method: "POST" })).status, 404);
@@ -193,6 +193,7 @@ test("a reader who connects before the feed exists starts it there and sees its 
 
   const ada = await connectReader(base, { feed: "new" });
   t.after(() => ada.client?.close());
+  assert.match(ada.page, /value="new"/, "a Worker without a feed offers to start one");
   assert.match(ada.key ?? "", /^[0-9a-f]{64}$/);
   await ada.client!.callTool({ name: "add_readings", arguments: { readings: [post] } });
   await ada.client!.callTool({ name: "set_focuses", arguments: { focuses: [{ id: "evals", label: "Moje evale", topics: ["agent-evals"] }] } });
@@ -200,9 +201,9 @@ test("a reader who connects before the feed exists starts it there and sees its 
   assert.deepEqual([adas.readings[0]?.id, adas.focuses.map((focus) => focus.label)], ["fresh-post", ["Moje evale"]]);
 
   const bob = await connectReader(base, { feed: "new" });
-  assert.equal(bob.client, undefined, "the Worker is Ada's now");
+  assert.match(bob.result, /This Worker already has a feed\./, "the Worker is Ada's now");
   assert.equal((await fetch(new URL("/new", base))).status, 403);
-  const again = await connectReader(base, { feed: "existing", key: ada.key! });
+  const again = await connectReader(base, { key: ada.key! });
   t.after(() => again.client?.close());
   assert.equal(await firstShown(again.client!), "fresh-post");
 });
@@ -213,7 +214,12 @@ test("a key the owner chose opens a feed without connecting: agents add readings
   const at = async (path: string) => new URL(path, await worker.url);
   assert.equal((await fetch(await at("/mcp/open-sesam"), { method: "POST" })).status, 404);
   assert.equal((await fetch(await at("/mcp"), { method: "POST" })).status, 401);
-  assert.equal((await fetch(await at("/new"))).status, 403, "the owner's key is the feed, so there is none to start");
+  for (const method of ["GET", "POST"]) {
+    assert.equal((await fetch(await at("/new"), { method })).status, 403, "the owner's key is the feed, so there is none to start");
+  }
+  const connected = await connectReader(await at("/"), { key: "open-sesame" });
+  t.after(() => connected.client?.close());
+  assert.equal(await firstShown(connected.client!), "metr-mergeable-patches", "and it opens the feed for a client that connects");
 
   const client = new Client({ name: "justread-test", version: "0.0.0" });
   t.after(() => client.close());

@@ -19,7 +19,7 @@ type Env = {
   SHELF: {
     get(key: string, type: "json"): Promise<unknown>;
     put(key: string, value: string): Promise<void>;
-    list(options: { prefix: string; limit: number }): Promise<{ keys: unknown[] }>;
+    list(options: { prefix: string; limit: number }): Promise<{ keys: unknown[]; list_complete: boolean }>;
   };
 };
 
@@ -27,7 +27,12 @@ const allowedOrigins = new Set(["https://claude.ai", "https://chatgpt.com"]);
 
 const feedsIn = ({ SHELF, ACCESS_KEY }: Env): Feeds => ({
   exists: async (feed) => (ACCESS_KEY && feed === (await feedId(ACCESS_KEY))) || (await SHELF.get(`feed:${feed}`, "json")) !== null,
-  any: async () => Boolean(ACCESS_KEY) || (await SHELF.list({ prefix: "feed:", limit: 1 })).keys.length > 0,
+  async any() {
+    if (ACCESS_KEY) return true;
+    // An empty page that is not the last hides keys the store is still settling, so it counts as a feed.
+    const { keys, list_complete } = await SHELF.list({ prefix: "feed:", limit: 1 });
+    return keys.length > 0 || !list_complete;
+  },
   create: (feed) => SHELF.put(`feed:${feed}`, JSON.stringify({ created: new Date().toISOString() })),
 });
 
