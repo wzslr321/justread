@@ -1,10 +1,10 @@
 # JustRead
 
-Ask Claude for something to read and scroll through a few picks in the chat. Each one has a time estimate, a short description and a link to the original. The starter collection has 19 Polish reading notes on agent evals and software factories. Most originals are in English.
+Ask Claude for something to read and scroll through picks in the chat. Each reading shows how long it takes and which question it answers. Tap one to read the note, then open the original or talk it over with Claude. The starter collection has 19 Polish reading notes on agent evals and software factories. Most originals are in English.
 
 JustRead is a private pilot. The first public release will be `0.1.0`, after repository cleanup and maintainer approval.
 
-<img src="preview.png" width="360" alt="JustRead showing focus buttons above a scrollable list of readings.">
+<img src="preview.png" width="360" alt="JustRead in a chat: focus buttons, time limits and a list of readings with their reading times.">
 
 ## Add to Claude Desktop
 
@@ -12,7 +12,9 @@ JustRead is a private pilot. The first public release will be `0.1.0`, after rep
 2. Open **`justread.mcpb`** in Claude Desktop and leave the optional profile blank. You can also install it from the [Extensions settings](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop).
 3. In a chat, ask **“Use JustRead. I have two minutes. How does hardware affect agent evals?”**
 
-Start with up to three picks. Scroll down for the next three, or select **Pokaż więcej**. Tap a focus to switch topics or **Do 5 min** for shorter reads. Your question and the interests in your profile guide the selection. [Set your own focuses and sources](docs/personalize.md)
+The feed opens with three readings and loads more as you scroll. Tap a focus to switch topics, or **do 5 min** to keep to short reads. Tap a reading to open its note. From there, **Otwórz oryginał** opens the source and **Omów w czacie** asks Claude about it.
+
+For an open request the feed follows your profile. For a specific question, Claude reads the list of readings in the focus, along with what your profile says you want from it, and puts its picks first. [Set your own focuses and sources](docs/personalize.md)
 
 ## Use it on your phone
 
@@ -26,9 +28,19 @@ With Node.js 22.12+ and npm installed, run:
 npm ci
 npx playwright install chromium
 npm test
-npm run package:desktop
+npm run dev
 ```
 
-The app, MCP server and tests use strict TypeScript. The card is built with [Radix Themes](https://www.radix-ui.com/themes) and bundled into the desktop extension. `npm run typecheck` checks the whole project. `npm run eval` runs the recommendation checks against the starter collection.
+`npm run dev` builds the card and serves a playground at `http://localhost:5199`: a small MCP Apps host that loads the card the way Claude does and shows what the card asks of it. Add `?theme=dark`, `?slow` or `?fail=1` to the address to see those states. `npm run package:desktop` builds the extension.
 
-For a local stdio client, run `npm run build`, then configure Node with `--import tsx` and the path to `server.ts`, using the project directory as the working directory. The desktop extension includes the compiled server.
+| Path | What it holds |
+| --- | --- |
+| `src/contract.ts` | The shapes the server, the card and the tests share: a reading, a query, a feed. |
+| `src/library.ts` | The profile and catalogue formats, and the rules that pick and order readings. |
+| `src/config.ts` | Loads a personal profile or catalogue from a file or a command. |
+| `src/server.ts` | The MCP server. `show_readings` opens the card; `browse_readings` lists a focus for the model. |
+| `src/stdio.ts`, `src/worker.ts` | The entry points for Claude Desktop and for Cloudflare. |
+| `widget/` | The card. `feed.tsx` draws it, `use-feed.ts` talks to the host, `theme.css` maps the host's colours onto [shadcn/ui](https://ui.shadcn.com) tokens. |
+| `dev/` | The playground. |
+
+Everything is strict TypeScript. The card uses shadcn/ui components on Tailwind CSS and takes its colours and fonts from the host. For a local stdio client, run `npm run build`, then start Node with `--import tsx src/stdio.ts` from the project directory.

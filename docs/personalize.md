@@ -2,7 +2,7 @@
 
 Download the [example profile](../examples/personal-profile.json?raw=true). In Claude Desktop’s JustRead extension settings, select it under **Configuration file**. Ask for a reading in a new chat. You should see **Can I trust the judge?** and **Which steps should I automate?**
 
-Each focus has a short button `label`. Its `topics` select eligible readings, and `context` describes what you want to understand about them. This profile adds one button.
+Each focus has a short button `label`. Its `topics` select eligible readings, and `context` says what you want from them. Claude reads `context` when it chooses readings for a specific question. This profile adds one button.
 
 ```json
 {
@@ -19,9 +19,11 @@ Each focus has a short button `label`. Its `topics` select eligible readings, an
 }
 ```
 
-To make another button, add a focus with a unique lowercase, hyphenated ID. The starter topic IDs are `agent-evals` and `software-factories`. You can include an ordered `picks` array of article IDs on a focus, or add known article IDs to `read` to exclude them across all focuses. A new subject needs readings with a matching topic. Use [readings.json](../readings.json) as a template. Each reading needs a unique `id`, `topics`, `title`, `source`, `format`, `minutes`, `description` and an HTTPS `url`.
+To make another button, add a focus with a unique lowercase, hyphenated ID. The starter topic IDs are `agent-evals` and `software-factories`. You can include an ordered `picks` array of article IDs on a focus, or add known article IDs to `read` to exclude them across all focuses. A new subject needs readings with a matching topic. Use [readings.json](../readings.json) as a template. Each reading needs a unique `id`, `topics`, `title`, `source`, `format`, `minutes`, `description` and an HTTPS `url`. The `description` is the note a reader opens. An optional `angle` is the sentence or two shown before that, and what Claude compares when it chooses.
 
-If you keep your interests in Markdown, wrap the same JSON in a fenced block labelled `reading-profile` and choose the Markdown file. The reader loads the profile when a recommendation is requested. The chat receives the focus labels, recommended readings, and, for specific requests, a shortlist of candidates.
+If you keep your interests in Markdown, wrap the same JSON in a fenced block labelled `reading-profile` and choose the Markdown file. The reader loads the profile on every request, so edits show up the next time you ask.
+
+The chat receives the focus labels and the readings on screen. When Claude browses a focus to answer a specific question, it also receives that focus’s `context` and the list of readings in it. The rest of a Markdown note stays on your machine.
 
 ## Use a personal catalogue or an existing provider
 
