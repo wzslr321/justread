@@ -46,15 +46,17 @@ Ask Claude to set up a scheduled task, twice a day, with this prompt:
 
 A short is done when you reach the end of the page it is on. An article is done when you open its note or its original. Articles you have not opened stay in the feed, below newer readings.
 
-## Open a feed without the connect page
+## Open a feed without a connector
 
-Some clients cannot show a page: the desktop extension, scripts, command-line agents. Give them the address with the feed's key at the end:
+Some clients cannot show the connect page: the desktop extension, scripts, command-line agents. Give them the address with the feed's key at the end:
 
 ```
 https://justread.<your-subdomain>.workers.dev/mcp/<key>
 ```
 
-For Claude Desktop, build the extension with `npm run package:desktop`, install `dist/justread.mcpb` and paste that address into **Your feed address** in its settings. Keep the address out of screenshots: whoever has it can read the feed and add to it.
+Opening `/new` on the Worker starts a feed and shows this address, so a reader without a connector needs nothing else. In Claude Desktop, install `justread.mcpb` and paste the address into **Your feed address** in the extension's settings. Keep the address out of screenshots: whoever has it can read the feed and add to it.
+
+A scheduled task that curates through the extension runs through that computer, so the computer has to be on.
 
 To choose a key yourself instead of taking a generated one, run `npx wrangler secret put ACCESS_KEY` and paste a long random string such as the output of `openssl rand -hex 24`. That key always opens a feed.
 

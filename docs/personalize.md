@@ -1,4 +1,6 @@
-# Choose your focus buttons
+# Use local files
+
+With a feed of your own you set focuses by telling Claude, and an agent adds the readings. This page is for the other way to run JustRead: the desktop extension reading a profile and a catalogue from files on your computer.
 
 Download the [example profile](../examples/personal-profile.json?raw=true). In Claude Desktop’s JustRead extension settings, select it under **Configuration file**. Ask for a reading in a new chat. You should see **Can I trust the judge?** and **Which steps should I automate?**
 

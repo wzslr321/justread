@@ -2,7 +2,7 @@
   "name": "justread",
   "version": "0.0.0",
   "private": true,
-  "description": "A reading feed for Claude: pick a focus, see what fits your time, read the note or open the original.",
+  "description": "A reading feed for Claude that an agent fills for you: shorts to read on the spot, articles with a note, nothing you have already read.",
   "type": "module",
   "engines": {
     "node": ">=22.12.0"

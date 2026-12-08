@@ -6,6 +6,8 @@ export async function feedId(key: string) {
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
+const newKey = () => crypto.randomUUID().replaceAll("-", "") + crypto.randomUUID().replaceAll("-", "");
+
 export type Feeds = {
   exists(feed: string): Promise<boolean>;
   create(feed: string): Promise<void>;
@@ -64,7 +66,7 @@ export async function connect(request: Request, oauth: OAuthHelpers, feeds: Feed
 
     const form = await request.formData();
     const startsNew = form.get("feed") === "new";
-    const key = startsNew ? crypto.randomUUID().replaceAll("-", "") + crypto.randomUUID().replaceAll("-", "") : String(form.get("key") ?? "").trim();
+    const key = startsNew ? newKey() : String(form.get("key") ?? "").trim();
     const feed = await feedId(key);
     const approved = await oauth.approveConsent(request, String(form.get("handle")));
 
@@ -101,4 +103,21 @@ export async function connect(request: Request, oauth: OAuthHelpers, feeds: Feed
     }
     throw error;
   }
+}
+
+/**
+ * Starts a feed for a client that cannot show the connect page, such as the desktop extension.
+ * The reader gets the feed's own address to paste into that client.
+ */
+export async function startFeed(request: Request, feeds: Feeds): Promise<Response> {
+  if (request.method !== "POST") {
+    return html(`<h1>Start a JustRead feed</h1>
+<p>You get a feed of your own and an address for it. Paste the address into the JustRead extension in Claude Desktop.</p>
+<form method="post"><button>Start a new feed</button></form>`);
+  }
+  const key = newKey();
+  await feeds.create(await feedId(key));
+  return html(`<h1>Your feed is ready</h1>
+<p>This is its address. It is shown only now, and whoever has it can read the feed and add to it.</p>
+<p><code>${escape(new URL(`/mcp/${key}`, request.url).href)}</code></p>`);
 }

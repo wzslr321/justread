@@ -1,11 +1,11 @@
 /**
  * The server phones reach, as a Cloudflare Worker.
  * /mcp asks every reader to connect, and gives each one a feed of their own on top of the starter collection.
- * /mcp/<key> opens a feed directly, for clients that cannot show a sign-in page.
+ * /mcp/<key> opens a feed directly, for clients that cannot show a page, and /new starts a feed for them.
  */
 import { OAuthProvider, type OAuthHelpers } from "@cloudflare/workers-oauth-provider";
 import { createMcpHandler } from "@modelcontextprotocol/server";
-import { connect, feedId, type Feeds } from "./connect.ts";
+import { connect, feedId, startFeed, type Feeds } from "./connect.ts";
 import { createServer } from "./server.ts";
 import { openShelf } from "./shelf.ts";
 import card from "../dist/card.html";
@@ -51,10 +51,12 @@ const connected = (origin: string) =>
       fetch: (request: Request, env: Env, ctx: { props: unknown }) => serve(request, env, (ctx.props as { feed: string }).feed),
     },
     defaultHandler: {
-      fetch: (request: Request, env: Env) =>
-        new URL(request.url).pathname === "/authorize"
-          ? connect(request, env.OAUTH_PROVIDER, feedsIn(env))
-          : new Response("Not found", { status: 404 }),
+      fetch(request: Request, env: Env) {
+        const { pathname } = new URL(request.url);
+        if (pathname === "/authorize") return connect(request, env.OAUTH_PROVIDER, feedsIn(env));
+        if (pathname === "/new") return startFeed(request, feedsIn(env));
+        return new Response("Not found", { status: 404 });
+      },
     },
     authorizeEndpoint: "/authorize",
     tokenEndpoint: "/token",
