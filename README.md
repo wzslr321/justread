@@ -53,11 +53,9 @@ Save it in your password manager. It appears only once, it works like a password
 
 ### 3. Install the extension
 
-```sh
-npm run package:desktop
-```
+Download [justread.mcpb](https://github.com/wzslr321/justread/releases/latest/download/justread.mcpb), open it and press **Install** in Claude Desktop.
 
-Double-click `dist/justread.mcpb` and press **Install** in Claude Desktop.
+To build it yourself instead, run `npm run package:desktop` and open `dist/justread.mcpb`.
 
 ### 4. Paste your feed's address
 
@@ -110,4 +108,4 @@ Ideas and complaints are welcome in the [issues](https://github.com/wzslr321/jus
 - [Read from files on your computer instead of a Worker](docs/personalize.md)
 - [How it works and how to develop it](docs/develop.md)
 
-Version 0.0.0, a pilot. The interface speaks English and Polish and follows the language of your Claude. A new feed starts with a small collection on agent evals and software factories, in Polish for now. MIT licensed.
+The interface speaks English and Polish and follows the language of your Claude. A new feed starts with a small collection on agent evals and software factories, in Polish for now. MIT licensed.
