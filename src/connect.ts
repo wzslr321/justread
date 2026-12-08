@@ -8,8 +8,10 @@ export async function feedId(key: string) {
 
 const newKey = () => crypto.randomUUID().replaceAll("-", "") + crypto.randomUUID().replaceAll("-", "");
 
+/** A Worker is one reader's: it starts a feed only while it holds none. */
 export type Feeds = {
   exists(feed: string): Promise<boolean>;
+  any(): Promise<boolean>;
   create(feed: string): Promise<void>;
 };
 
@@ -31,28 +33,27 @@ const html = (body: string, headers = new Headers(), status = 200) => {
   return new Response(page(body), { status, headers });
 };
 
-function choices(details: ConsentDescription, handle: string, problem = "") {
+function choices(details: ConsentDescription, handle: string, started: boolean, problem = "") {
   const origin = details.clientDomain
     ? `Published by <strong>${escape(details.clientDomain)}</strong>.`
     : "This app registered itself, so its name is not verified.";
-  const hidden = `<input type="hidden" name="handle" value="${escape(handle)}">`;
+  const answer = started
+    ? `<label>Enter your feed's key.
+    <input name="key" autocomplete="off" required></label>
+  <button name="feed" value="existing">Open my feed</button>`
+    : `<p>This Worker has no feed yet. Start yours: your focuses, your readings and what you have read.</p>
+  <button name="feed" value="new">Start a new feed</button>`;
   return `<h1>Connect ${escape(details.clientName)} to JustRead</h1>
 <p>${origin} Access will be sent to <strong>${escape(details.redirectHost)}</strong>.</p>
 ${details.redirectIsLoopback ? "<p><strong>This sends access to an app on your computer.</strong> Continue only if you just started connecting from it.</p>" : ""}
-<form method="post">${hidden}
-  <p>New here? You get a feed of your own: your focuses, your readings and what you have read.</p>
-  <button name="feed" value="new">Start a new feed</button>
-</form>
-<form method="post">${hidden}
-  <label>Already have a feed? Enter its key.
-    <input name="key" autocomplete="off" required></label>
-  ${problem && `<p role="alert"><strong>${escape(problem)}</strong></p>`}
-  <button name="feed" value="existing">Open my feed</button>
+${problem && `<p role="alert"><strong>${escape(problem)}</strong></p>`}
+<form method="post"><input type="hidden" name="handle" value="${escape(handle)}">
+  ${answer}
 </form>`;
 }
 
 /**
- * The page a reader sees when they connect: start a feed of their own, or open one they have with its key.
+ * The page a reader sees when they connect: open the Worker's feed with its key, or start it if there is none yet.
  * Nobody signs in. The key is the only thing that opens a feed, and a new feed's key is shown once.
  */
 export async function connect(request: Request, oauth: OAuthHelpers, feeds: Feeds): Promise<Response> {
@@ -61,7 +62,7 @@ export async function connect(request: Request, oauth: OAuthHelpers, feeds: Feed
       const asked = await oauth.parseAuthRequest(request);
       const details = await oauth.describeConsent(asked);
       const consent = await oauth.beginConsent(asked);
-      return html(choices(details, consent.handle), consent.headers);
+      return html(choices(details, consent.handle, await feeds.any()), consent.headers);
     }
 
     const form = await request.formData();
@@ -70,10 +71,12 @@ export async function connect(request: Request, oauth: OAuthHelpers, feeds: Feed
     const feed = await feedId(key);
     const approved = await oauth.approveConsent(request, String(form.get("handle")));
 
-    if (!startsNew && !(await feeds.exists(feed))) {
-      // The handle works once, so a wrong key starts the page again with a fresh one.
+    const started = await feeds.any();
+    if (startsNew ? started : !(await feeds.exists(feed))) {
+      // The handle works once, so a refused answer starts the page again with a fresh one.
       const [details, consent] = [await oauth.describeConsent(approved.request), await oauth.beginConsent(approved.request)];
-      return html(choices(details, consent.handle, "No feed has this key."), consent.headers);
+      const problem = startsNew ? "This Worker already has a feed." : "No feed has this key.";
+      return html(choices(details, consent.handle, started, problem), consent.headers);
     }
     if (startsNew) await feeds.create(feed);
 
@@ -106,10 +109,18 @@ export async function connect(request: Request, oauth: OAuthHelpers, feeds: Feed
 }
 
 /**
- * Starts a feed for a client that cannot show the connect page, such as the desktop extension.
+ * Starts the Worker's feed for a client that cannot show the connect page, such as the desktop extension.
  * The reader gets the feed's own address to paste into that client.
  */
 export async function startFeed(request: Request, feeds: Feeds): Promise<Response> {
+  if (await feeds.any()) {
+    return html(
+      `<h1>This Worker already has a feed</h1>
+<p>A JustRead Worker holds one feed, and only its key opens it. For a feed of your own, deploy your own Worker.</p>`,
+      undefined,
+      403,
+    );
+  }
   if (request.method !== "POST") {
     return html(`<h1>Start a JustRead feed</h1>
 <p>You get a feed of your own and an address for it. Paste the address into the JustRead extension in Claude Desktop.</p>
