@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash, randomBytes } from "node:crypto";
 import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
@@ -99,27 +100,91 @@ const localWorker = (bindings = {}) =>
     dev: { persist: false, watch: false, inspector: false, logLevel: "error", server: { port: 0 } },
   });
 
-test("the Worker serves the starter library over HTTP", { timeout: 30_000 }, async (t) => {
+/** Connects the way Claude does: registers itself, opens the connect page, answers it and trades the code for a token. */
+async function connectReader(base: URL, answer: Record<string, string>) {
+  const redirect = "https://client.example/callback";
+  const post = (path: string, body: URLSearchParams | string, headers: Record<string, string> = {}) =>
+    fetch(new URL(path, base), { method: "POST", redirect: "manual", headers, body });
+  const registration = { client_name: "Test <client>", redirect_uris: [redirect], token_endpoint_auth_method: "none" };
+  const registered = await post("/register", JSON.stringify(registration), { "Content-Type": "application/json" });
+  const { client_id } = (await registered.json()) as { client_id: string };
+
+  const verifier = randomBytes(32).toString("base64url");
+  const asked = new URLSearchParams({
+    response_type: "code",
+    client_id,
+    redirect_uri: redirect,
+    code_challenge: createHash("sha256").update(verifier).digest("base64url"),
+    code_challenge_method: "S256",
+    state: "kept",
+    scope: "feed",
+    resource: new URL("/mcp", base).href,
+  });
+  const shown = await fetch(new URL(`/authorize?${asked}`, base));
+  const page = await shown.text();
+  const handle = /name="handle" value="([^"]+)"/.exec(page)?.[1] ?? "";
+  const Cookie = shown.headers.getSetCookie().map((cookie) => cookie.split(";")[0]).join("; ");
+  const answered = await post(`/authorize?${asked}`, new URLSearchParams({ handle, ...answer }), { Cookie });
+  const result = await answered.text();
+  const back = answered.headers.get("Location") ?? /href="([^"]+)"/.exec(result)?.[1]?.replaceAll("&#38;", "&");
+  if (!back) return { page, result };
+
+  const code = new URL(back).searchParams.get("code") ?? "";
+  const grant = { grant_type: "authorization_code", code, redirect_uri: redirect, client_id, code_verifier: verifier };
+  const { access_token } = (await (await post("/token", new URLSearchParams(grant))).json()) as { access_token: string };
+  const client = new Client({ name: "justread-test", version: "0.0.0" });
+  const requestInit = { headers: { Authorization: `Bearer ${access_token}` } };
+  await client.connect(new StreamableHTTPClientTransport(new URL("/mcp", base), { requestInit }));
+  return { page, result, client, key: /<code>([^<]+)<\/code>/.exec(result)?.[1] };
+}
+
+const post = { id: "fresh-post", topics: ["agent-evals"], source: "Ada", description: "Świeża myśl.", url: "https://example.com/post" };
+const firstShown = async (client: Client) =>
+  Feed.parse((await client.callTool({ name: "show_readings", arguments: {} })).structuredContent).readings[0]?.id;
+
+test("everyone who connects to the Worker gets a feed of their own", { timeout: 60_000 }, async (t) => {
   const worker = await localWorker();
   t.after(() => worker.dispose());
-  const endpoint = new URL("/mcp", await worker.url);
+  const base = await worker.url;
+  assert.equal((await fetch(new URL("/", base))).status, 404);
+  const unconnected = await fetch(new URL("/mcp", base), { method: "POST" });
+  assert.equal(unconnected.status, 401);
+  assert.match(unconnected.headers.get("WWW-Authenticate") ?? "", /resource_metadata/);
 
-  assert.equal((await fetch(new URL("/", endpoint))).status, 404);
-  assert.equal((await fetch(endpoint)).status, 405);
-  const stranger = await fetch(endpoint, { method: "POST", headers: { Origin: "https://example.org" } });
-  assert.equal(stranger.status, 403);
+  const ada = await connectReader(base, { feed: "new" });
+  const bob = await connectReader(base, { feed: "new" });
+  t.after(() => Promise.all([ada.client?.close(), bob.client?.close()]));
+  assert.match(ada.page, /Connect Test &#60;client&#62; to JustRead/, "the page names the app, escaped");
+  assert.match(ada.page, /client\.example/, "and says where access goes");
+  assert.match(ada.key ?? "", /^[0-9a-f]{64}$/, "a new feed shows its key once");
 
-  const fromClaude = { requestInit: { headers: { Origin: "https://claude.ai" } } };
-  await readThrough(new StreamableHTTPClientTransport(endpoint, fromClaude));
+  await ada.client!.callTool({ name: "add_readings", arguments: { readings: [post] } });
+  await ada.client!.callTool({ name: "set_focuses", arguments: { focuses: [{ id: "evals", label: "Moje evale", topics: ["agent-evals"] }] } });
+  const adas = Feed.parse((await ada.client!.callTool({ name: "show_readings", arguments: {} })).structuredContent);
+  assert.deepEqual([adas.readings[0]?.id, adas.focuses.map((focus) => focus.label)], ["fresh-post", ["Moje evale"]]);
+  assert.equal(await firstShown(bob.client!), "metr-mergeable-patches", "Bob's feed is untouched");
+
+  // The key opens the same feed from another connection, and directly for clients that cannot show a page.
+  const again = await connectReader(base, { feed: "existing", key: ada.key! });
+  t.after(() => again.client?.close());
+  assert.equal(await firstShown(again.client!), "fresh-post");
+  const direct = new Client({ name: "justread-test", version: "0.0.0" });
+  t.after(() => direct.close());
+  await direct.connect(new StreamableHTTPClientTransport(new URL(`/mcp/${ada.key}`, base)));
+  assert.equal(await firstShown(direct), "fresh-post");
+
+  const stranger = await connectReader(base, { feed: "existing", key: "not-a-key" });
+  assert.equal(stranger.client, undefined);
+  assert.match(stranger.result, /No feed has this key\./);
+  assert.equal((await fetch(new URL("/mcp/not-a-key", base), { method: "POST" })).status, 404);
 });
 
-test("with a key, the Worker is one reader's own: agents add readings and seen ones stay away", { timeout: 30_000 }, async (t) => {
+test("a key the owner chose opens a feed without connecting: agents add readings and seen ones stay away", { timeout: 30_000 }, async (t) => {
   const worker = await localWorker({ ACCESS_KEY: { type: "plain_text", value: "open-sesame" } });
   t.after(() => worker.dispose());
   const at = async (path: string) => new URL(path, await worker.url);
-  for (const path of ["/mcp", "/mcp/", "/mcp/open-sesam", "/mcp/open-sesame/more"]) {
-    assert.equal((await fetch(await at(path), { method: "POST" })).status, 404, path);
-  }
+  assert.equal((await fetch(await at("/mcp/open-sesam"), { method: "POST" })).status, 404);
+  assert.equal((await fetch(await at("/mcp"), { method: "POST" })).status, 401);
 
   const client = new Client({ name: "justread-test", version: "0.0.0" });
   t.after(() => client.close());
@@ -128,11 +193,10 @@ test("with a key, the Worker is one reader's own: agents add readings and seen o
   const shown = async () => Feed.parse((await call("show_readings")).structuredContent);
 
   const { tools } = await client.listTools();
-  assert.deepEqual(tools.map((tool) => tool.name).sort(), ["add_readings", "browse_readings", "curation_brief", "mark_seen", "show_readings"]);
+  assert.deepEqual(tools.map((tool) => tool.name).sort(), ["add_readings", "browse_readings", "curation_brief", "mark_seen", "set_focuses", "show_readings"]);
   assert.deepEqual(tools.find((tool) => tool.name === "mark_seen")?._meta, { ui: { visibility: ["app"] } });
   assert.match(JSON.stringify((await call("curation_brief")).content), /Focuses.*agent-evals.*How to write an entry/);
 
-  const post = { id: "fresh-post", topics: ["agent-evals"], source: "Ada", description: "Świeża myśl.", url: "https://example.com/post" };
   assert.match(JSON.stringify((await call("add_readings", { readings: [post] })).content), /Added 1: fresh-post\./);
   assert.match(JSON.stringify((await call("add_readings", { readings: [post] })).content), /Added 0\..*Skipped fresh-post: already in the catalogue\./);
   assert.equal((await call("add_readings", { readings: [{ ...post, url: "http://example.com/plain" }] })).isError, true);
@@ -157,10 +221,9 @@ test("the desktop server opens a reader's own feed and keeps its address to itse
   };
 
   const own = await desktop(new URL("/mcp/open-sesame", await worker.url).href);
-  assert.equal((await own.listTools()).tools.length, 5);
+  assert.equal((await own.listTools()).tools.length, 6);
   const [{ uri } = { uri: "" }] = (await own.listResources()).resources;
   assert.match(JSON.stringify(await own.readResource({ uri })), /<!doctype html>/i);
-  const post = { id: "fresh-post", topics: ["agent-evals"], source: "Ada", description: "Świeża myśl.", url: "https://example.com/post" };
   await own.callTool({ name: "add_readings", arguments: { readings: [post] } });
   const feed = Feed.parse((await own.callTool({ name: "show_readings", arguments: {} })).structuredContent);
   assert.equal(feed.readings[0]?.id, "fresh-post");

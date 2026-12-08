@@ -19,6 +19,7 @@
     "preview:worker": "wrangler dev --local"
   },
   "dependencies": {
+    "@cloudflare/workers-oauth-provider": "1.4.0",
     "@modelcontextprotocol/client": "2.4.0",
     "@modelcontextprotocol/ext-apps": "2.0.4",
     "@modelcontextprotocol/server": "2.4.0",

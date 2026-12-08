@@ -3,7 +3,7 @@ import { Focus, id, Reading, secondsToRead, type Feed, type FeedQuery } from "./
 
 const distinct = (items: { id: string }[]) => new Set(items.map((item) => item.id)).size === items.length;
 
-const ProfileFocus = Focus.extend({
+export const ProfileFocus = Focus.extend({
   /** Readings with any of these topics belong to the focus. Defaults to the focus's own id. */
   topics: z.array(id).optional(),
   /** Readings to show first, whatever their topics. */

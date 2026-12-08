@@ -3,7 +3,7 @@ import { McpServer, type CallToolResult } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { Feed, FeedQuery, id, Reading, secondsToRead } from "./contract.ts";
 import { curationBrief } from "./curation.ts";
-import { candidates, LibraryError, selectFeed, type Library } from "./library.ts";
+import { candidates, LibraryError, ProfileFocus, selectFeed, type Library } from "./library.ts";
 import type { Shelf } from "./shelf.ts";
 import metadata from "../package.json" with { type: "json" };
 
@@ -118,6 +118,22 @@ export function createServer(cardHtml: string, loadLibrary: () => Library | Prom
             ...skipped.map(({ id, reason }) => `Skipped ${id}: ${reason}.`),
           ].join("\n");
           return { content: [{ type: "text", text }] };
+        }),
+    );
+
+    server.registerTool(
+      "set_focuses",
+      {
+        title: "Set focuses",
+        description:
+          "Save what the reader wants to read about, replacing their current focuses. Each focus is a button in the feed. Its `topics` name the readings that belong to it, and its `context` tells a curating agent what the reader is after.",
+        inputSchema: z.object({ focuses: z.array(ProfileFocus).min(1).max(12), defaultFocus: id.optional() }),
+        annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
+      },
+      (wanted) =>
+        answer(async () => {
+          const focuses = await shelf.setFocuses(wanted);
+          return { content: [{ type: "text", text: `Saved: ${focuses.map((focus) => focus.label).join(", ")}.` }] };
         }),
     );
 
