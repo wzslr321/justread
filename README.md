@@ -15,7 +15,7 @@ Made for the minutes you would otherwise spend on X or Reddit. JustRead is an [M
 
 **Watch the setup and a first read (80-second video):**
 
-https://github.com/user-attachments/assets/9b92a9ad-c098-443c-9cb1-52f01c8bcfc9
+https://github.com/user-attachments/assets/8c3501b5-9746-4259-9a04-743c5bb58e06
 
 ## Set it up
 
