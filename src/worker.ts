@@ -1,10 +1,11 @@
 /**
  * The server phones reach, as a Cloudflare Worker.
- * Without an ACCESS_KEY it serves the starter library to anyone, read-only, at /mcp.
- * With one it is a single reader's own: /mcp/<key> opens their shelf, which agents can add to.
+ * /mcp asks every reader to connect, and gives each one a feed of their own on top of the starter collection.
+ * /mcp/<key> opens a feed directly, for clients that cannot show a sign-in page.
  */
+import { OAuthProvider, type OAuthHelpers } from "@cloudflare/workers-oauth-provider";
 import { createMcpHandler } from "@modelcontextprotocol/server";
-import { openLibrary } from "./library.ts";
+import { connect, feedId, type Feeds } from "./connect.ts";
 import { createServer } from "./server.ts";
 import { openShelf } from "./shelf.ts";
 import card from "../dist/card.html";
@@ -12,40 +13,65 @@ import profile from "../profile.example.json" with { type: "json" };
 import readings from "../readings.json" with { type: "json" };
 
 type Env = {
+  /** Optional: a feed key the owner chose, for a Worker with one reader. */
   ACCESS_KEY?: string;
+  OAUTH_PROVIDER: OAuthHelpers;
   SHELF: { get(key: string, type: "json"): Promise<unknown>; put(key: string, value: string): Promise<void> };
 };
 
-const library = openLibrary(profile, readings);
 const allowedOrigins = new Set(["https://claude.ai", "https://chatgpt.com"]);
 
-function serverFor({ ACCESS_KEY, SHELF }: Env) {
-  if (!ACCESS_KEY) return createServer(card, () => library);
+const feedsIn = ({ SHELF, ACCESS_KEY }: Env): Feeds => ({
+  exists: async (feed) => (ACCESS_KEY && feed === (await feedId(ACCESS_KEY))) || (await SHELF.get(`feed:${feed}`, "json")) !== null,
+  create: (feed) => SHELF.put(`feed:${feed}`, JSON.stringify({ created: new Date().toISOString() })),
+});
+
+/** Answers an MCP request from one reader's shelf. */
+function serve(request: Request, { SHELF }: Env, feed: string): Response | Promise<Response> {
+  const origin = request.headers.get("Origin");
+  if (origin && origin !== new URL(request.url).origin && !allowedOrigins.has(origin)) {
+    return new Response("Unexpected origin", { status: 403 });
+  }
+  if (request.method !== "POST") return new Response(null, { status: 405, headers: { Allow: "POST" } });
+
   const storage = {
-    get: (key: string) => SHELF.get(key, "json"),
-    put: (key: string, value: unknown) => SHELF.put(key, JSON.stringify(value)),
+    get: (key: string) => SHELF.get(`feed:${feed}:${key}`, "json"),
+    put: (key: string, value: unknown) => SHELF.put(`feed:${feed}:${key}`, JSON.stringify(value)),
   };
   const shelf = openShelf(storage, { profile, readings });
-  return createServer(card, shelf.library, shelf);
+  return createMcpHandler(() => createServer(card, shelf.library, shelf), { maxRequestBodySize: 128 * 1024 }).fetch(request);
 }
 
-/** Compares through digests, so the time it takes says nothing about how close a guess was. */
-async function same(a: string, b: string) {
-  const digest = async (text: string) => new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)));
-  const [left, right] = await Promise.all([digest(a), digest(b)]);
-  return left.reduce((difference, byte, index) => difference | (byte ^ right[index]!), 0) === 0;
-}
+/** The sign-in side of the Worker. It has to name its own address, which it learns from the request. */
+const connected = (origin: string) =>
+  new OAuthProvider<Env>({
+    resourceMetadata: { resource: `${origin}/mcp`, authorization_servers: [origin] },
+    apiRoute: "/mcp",
+    apiHandler: {
+      fetch: (request: Request, env: Env, ctx: { props: unknown }) => serve(request, env, (ctx.props as { feed: string }).feed),
+    },
+    defaultHandler: {
+      fetch: (request: Request, env: Env) =>
+        new URL(request.url).pathname === "/authorize"
+          ? connect(request, env.OAUTH_PROVIDER, feedsIn(env))
+          : new Response("Not found", { status: 404 }),
+    },
+    authorizeEndpoint: "/authorize",
+    tokenEndpoint: "/token",
+    clientRegistrationEndpoint: "/register",
+    clientIdMetadataDocumentEnabled: true,
+    scopesSupported: ["feed"],
+    requiredScopes: ["feed"],
+  });
+
+type Context = Parameters<OAuthProvider<Env>["fetch"]>[2];
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: Context): Promise<Response> {
     const url = new URL(request.url);
-    const path = env.ACCESS_KEY ? `/mcp/${env.ACCESS_KEY}` : "/mcp";
-    if (!(await same(url.pathname, path))) return new Response("Not found", { status: 404 });
-    const origin = request.headers.get("Origin");
-    if (origin && origin !== url.origin && !allowedOrigins.has(origin)) {
-      return new Response("Unexpected origin", { status: 403 });
-    }
-    if (request.method !== "POST") return new Response(null, { status: 405, headers: { Allow: "POST" } });
-    return createMcpHandler(() => serverFor(env), { maxRequestBodySize: 128 * 1024 }).fetch(request);
+    const key = /^\/mcp\/([^/]+)$/.exec(url.pathname)?.[1];
+    if (!key) return connected(url.origin).fetch(request, env, ctx);
+    const feed = await feedId(key);
+    return (await feedsIn(env).exists(feed)) ? serve(request, env, feed) : new Response("Not found", { status: 404 });
   },
 };

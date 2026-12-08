@@ -59,6 +59,13 @@ export function openShelf(storage: Storage, starter: { profile: unknown; reading
       return { added, skipped };
     },
 
+    /** Replaces what the reader wants to read about. */
+    async setFocuses(wanted: unknown) {
+      const { profile } = openLibrary(wanted, []);
+      await storage.put("profile", profile);
+      return profile.focuses;
+    },
+
     async markSeen(ids: string[]) {
       const seen = await list("seen");
       const all = [...new Set([...seen, ...ids])];
@@ -67,4 +74,4 @@ export function openShelf(storage: Storage, starter: { profile: unknown; reading
   };
 }
 
-export type Shelf = Pick<ReturnType<typeof openShelf>, "add" | "markSeen">;
+export type Shelf = Omit<ReturnType<typeof openShelf>, "library">;
