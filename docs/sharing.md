@@ -1,6 +1,6 @@
-# Connect Claude on mobile
+# Share a collection
 
-One person with a Cloudflare account deploys the MCP server from a checkout. Everyone who connects to this URL can read the bundled collection. Choose readings that you can share.
+One person with a Cloudflare account deploys the MCP server from a checkout. Everyone who connects to this URL can read the bundled collection, and nobody can change it. Choose readings that you can share. For a private feed that an agent keeps fresh, [run your own](own-feed.md) instead.
 
 ```sh
 npm ci

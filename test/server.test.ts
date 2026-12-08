@@ -91,12 +91,16 @@ test("the desktop server reports an unreadable profile without leaking it", asyn
   }
 });
 
-test("the Worker serves the starter library over HTTP", { timeout: 30_000 }, async (t) => {
-  const worker = await startWorker({
+const localWorker = (bindings = {}) =>
+  startWorker({
     config: "wrangler.jsonc",
+    bindings,
     build: { custom: { command: "" } },
     dev: { persist: false, watch: false, inspector: false, logLevel: "error", server: { port: 0 } },
   });
+
+test("the Worker serves the starter library over HTTP", { timeout: 30_000 }, async (t) => {
+  const worker = await localWorker();
   t.after(() => worker.dispose());
   const endpoint = new URL("/mcp", await worker.url);
 
@@ -107,4 +111,36 @@ test("the Worker serves the starter library over HTTP", { timeout: 30_000 }, asy
 
   const fromClaude = { requestInit: { headers: { Origin: "https://claude.ai" } } };
   await readThrough(new StreamableHTTPClientTransport(endpoint, fromClaude));
+});
+
+test("with a key, the Worker is one reader's own: agents add readings and seen ones stay away", { timeout: 30_000 }, async (t) => {
+  const worker = await localWorker({ ACCESS_KEY: { type: "plain_text", value: "open-sesame" } });
+  t.after(() => worker.dispose());
+  const at = async (path: string) => new URL(path, await worker.url);
+  for (const path of ["/mcp", "/mcp/", "/mcp/open-sesam", "/mcp/open-sesame/more"]) {
+    assert.equal((await fetch(await at(path), { method: "POST" })).status, 404, path);
+  }
+
+  const client = new Client({ name: "justread-test", version: "0.0.0" });
+  t.after(() => client.close());
+  await client.connect(new StreamableHTTPClientTransport(await at("/mcp/open-sesame")));
+  const call = (name: string, args: Record<string, unknown> = {}) => client.callTool({ name, arguments: args });
+  const shown = async () => Feed.parse((await call("show_readings")).structuredContent);
+
+  const { tools } = await client.listTools();
+  assert.deepEqual(tools.map((tool) => tool.name).sort(), ["add_readings", "browse_readings", "curation_brief", "mark_seen", "show_readings"]);
+  assert.deepEqual(tools.find((tool) => tool.name === "mark_seen")?._meta, { ui: { visibility: ["app"] } });
+  assert.match(JSON.stringify((await call("curation_brief")).content), /Focuses.*agent-evals.*How to write an entry/);
+
+  const post = { id: "fresh-post", topics: ["agent-evals"], source: "Ada", description: "Świeża myśl.", url: "https://example.com/post" };
+  assert.match(JSON.stringify((await call("add_readings", { readings: [post] })).content), /Added 1: fresh-post\./);
+  assert.match(JSON.stringify((await call("add_readings", { readings: [post] })).content), /Added 0\..*Skipped fresh-post: already in the catalogue\./);
+  assert.equal((await call("add_readings", { readings: [{ ...post, url: "http://example.com/plain" }] })).isError, true);
+
+  const feed = await shown();
+  assert.equal(feed.tracksSeen, true);
+  assert.equal(feed.readings[0]?.id, "fresh-post");
+
+  await call("mark_seen", { ids: ["fresh-post"] });
+  assert.equal((await shown()).readings[0]?.id, "metr-mergeable-patches");
 });

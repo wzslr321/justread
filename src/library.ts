@@ -43,7 +43,7 @@ function check<Shape extends z.ZodType>(name: string, shape: Shape, input: unkno
 
 const PAGE_SIZE = 3;
 
-/** Every reading that fits the query, in the order the reader should see it. */
+/** Every reading that fits the query, in the order the reader should see it: picks, then the newest. */
 export function candidates({ profile, readings }: Library, query: FeedQuery) {
   const wanted = query.focus?.toLowerCase();
   const focus =
@@ -56,16 +56,17 @@ export function candidates({ profile, readings }: Library, query: FeedQuery) {
   const seconds = (query.maxMinutes ?? Infinity) * 60;
   const first = [...(query.ids ?? []), ...focus.picks];
   const rank = (reading: Reading) => (first.includes(reading.id) ? first.indexOf(reading.id) : first.length);
+  const newest = (a: Reading, b: Reading) => (b.added ?? "").localeCompare(a.added ?? "");
 
   const pool = readings
     .filter((reading) => focus.picks.includes(reading.id) || reading.topics.some((topic) => topics.includes(topic)))
     .filter((reading) => !hidden.has(reading.id) && secondsToRead(reading) <= seconds)
-    .sort((a, b) => rank(a) - rank(b));
+    .sort((a, b) => rank(a) - rank(b) || newest(a, b));
 
   return { focus, pool };
 }
 
-export function selectFeed(library: Library, query: FeedQuery): Feed {
+export function selectFeed(library: Library, query: FeedQuery): Omit<Feed, "tracksSeen"> {
   const { focus, pool } = candidates(library, query);
   return {
     focuses: library.profile.focuses.map(({ id, label }) => ({ id, label })),

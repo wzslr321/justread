@@ -7,6 +7,7 @@
  *   ?slow                     answer the card's requests after a pause
  *   ?fail=2                   refuse the card's first two requests
  *   ?cancelled                cancel the tool call that opens the card
+ *   ?tracks                   act like a server that remembers what the reader has seen
  *
  * Everything the card asks the host to do is shown at the bottom of the page and kept in `window.hostLog`.
  */
@@ -63,7 +64,10 @@ const record = (event: string) => async (detail: unknown) => {
   return {};
 };
 
-const show = (args: unknown) => ({ structuredContent: selectFeed(library, FeedQuery.parse(args ?? {})), content: [] });
+const show = (args: unknown) => ({
+  structuredContent: { ...selectFeed(library, FeedQuery.parse(args ?? {})), tracksSeen: params.has("tracks") },
+  content: [],
+});
 
 const frame = document.querySelector("iframe")!;
 document.documentElement.style.colorScheme = theme;
@@ -79,7 +83,11 @@ const bridge = new AppBridge(
 );
 
 let refusals = Number(params.get("fail") ?? 0);
-bridge.oncalltool = async ({ arguments: args }) => {
+bridge.oncalltool = async ({ name, arguments: args }) => {
+  if (name === "mark_seen") {
+    hostLog.push({ event: "seen", detail: args });
+    return { content: [] };
+  }
   hostLog.push({ event: "call", detail: args });
   if (params.has("slow")) await new Promise((done) => setTimeout(done, 600));
   if (refusals-- > 0) throw new Error("The playground refused this request.");

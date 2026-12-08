@@ -17,6 +17,7 @@ export function useFeed() {
   const [failed, setFailed] = useState<Request | null>(null);
   const [visited, setVisited] = useState<ReadonlySet<string>>(new Set());
   const latest = useRef(0);
+  const reported = useRef(new Set<string>());
 
   const { app, error } = useApp({
     appInfo: { name, version },
@@ -54,6 +55,17 @@ export function useFeed() {
     if (next && host?.updateModelContext) void app.updateModelContext(onScreen(next)).catch(() => {});
   }
 
+  /** Tells a server that keeps track, once for each reading. */
+  function seen(ids: string[]) {
+    const fresh = ids.filter((id) => !reported.current.has(id));
+    if (!app || !feed?.tracksSeen || !fresh.length) return;
+    for (const id of fresh) reported.current.add(id);
+    void app.callServerTool({ name: "mark_seen", arguments: { ids: fresh } }).catch(() => {});
+  }
+
+  /** A short is read where it stands, so reaching the end of the list means the shorts above are done. */
+  const shortsDone = () => seen(feed?.readings.filter((reading) => !reading.minutes).map((reading) => reading.id) ?? []);
+
   return {
     feed,
     loading,
@@ -72,13 +84,22 @@ export function useFeed() {
 
     more() {
       if (!feed || loading) return;
+      shortsDone();
       const exclude = feed.readings.map((reading) => reading.id);
       void load({ mode: "append", query: { focus: feed.focus, maxMinutes: feed.maxMinutes ?? undefined, exclude } });
     },
 
+    end: shortsDone,
+
+    /** An article is done once its note or its original has been opened. */
+    read: (id: string) => seen([id]),
+
     /** Hosts open links for us. Without one, the plain link does its job. */
     open(event: MouseEvent, url: string, id?: string) {
-      if (id) setVisited((ids) => new Set(ids).add(id));
+      if (id) {
+        setVisited((ids) => new Set(ids).add(id));
+        seen([id]);
+      }
       if (!app || !host?.openLinks) return;
       event.preventDefault();
       void app.openLink({ url });

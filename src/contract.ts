@@ -31,6 +31,8 @@ export const Reading = z
     minutes: z.int().positive().optional(),
     /** A sentence or two on the question an article answers. Shown before its note is opened. */
     angle: text.max(500).optional(),
+    /** When an agent added the reading. The server sets it, and newer readings come first. */
+    added: z.iso.datetime().optional(),
   })
   .refine((reading) => !reading.minutes || reading.title, "A reading with minutes needs a title.");
 export type Reading = z.infer<typeof Reading>;
@@ -71,5 +73,7 @@ export const Feed = z.object({
   maxMinutes: z.int().positive().nullable(),
   readings: z.array(Reading),
   more: z.boolean(),
+  /** The server remembers what the reader has seen, so the card reports it. */
+  tracksSeen: z.boolean(),
 });
 export type Feed = z.infer<typeof Feed>;

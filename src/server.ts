@@ -1,7 +1,10 @@
 import { registerAppResource, registerAppTool, RESOURCE_MIME_TYPE } from "@modelcontextprotocol/ext-apps/server";
 import { McpServer, type CallToolResult } from "@modelcontextprotocol/server";
-import { Feed, FeedQuery, secondsToRead, type Reading } from "./contract.ts";
+import { z } from "zod";
+import { Feed, FeedQuery, id, Reading, secondsToRead } from "./contract.ts";
+import { curationBrief } from "./curation.ts";
 import { candidates, LibraryError, selectFeed, type Library } from "./library.ts";
+import type { Shelf } from "./shelf.ts";
 import metadata from "../package.json" with { type: "json" };
 
 const CARD = "ui://justread/feed.html";
@@ -16,14 +19,18 @@ function heading(reading: Reading) {
   return `${reading.id}: ${reading.title ?? oneLine(reading.description).slice(0, 80)} (${facts})`;
 }
 
-/** `loadLibrary` runs on every request, so a profile kept in a file or behind a command stays fresh. */
-export function createServer(cardHtml: string, loadLibrary: () => Library | Promise<Library>) {
+/**
+ * `loadLibrary` runs on every request, so a profile kept in a file or behind a command stays fresh.
+ * With a `shelf`, agents can add readings and the server remembers what the reader has seen.
+ */
+export function createServer(cardHtml: string, loadLibrary: () => Library | Promise<Library>, shelf?: Shelf) {
   const server = new McpServer({ name: metadata.name, title: "JustRead", version: metadata.version });
+  const withLibrary = (use: (library: Library) => CallToolResult) => answer(async () => use(await loadLibrary()));
 
   // A broken profile is the reader's to fix. The chat hears what to fix; the details stay in the server log.
-  async function withLibrary(use: (library: Library) => CallToolResult): Promise<CallToolResult> {
+  async function answer(work: () => Promise<CallToolResult>): Promise<CallToolResult> {
     try {
-      return use(await loadLibrary());
+      return await work();
     } catch (error) {
       console.error(error);
       const reason = error instanceof LibraryError ? error.message : "The server log has the reason.";
@@ -49,7 +56,7 @@ export function createServer(cardHtml: string, loadLibrary: () => Library | Prom
     },
     (query) =>
       withLibrary((library) => {
-        const feed = selectFeed(library, query);
+        const feed: Feed = { ...selectFeed(library, query), tracksSeen: shelf !== undefined };
         const shown = feed.readings.map((reading) => `${heading(reading)}\n  ${reading.url}`).join("\n");
         const others = feed.focuses.filter((focus) => focus.id !== feed.focus).map((focus) => focus.label);
         const text = [
@@ -81,6 +88,56 @@ export function createServer(cardHtml: string, loadLibrary: () => Library | Prom
         return { content: [{ type: "text", text }] };
       }),
   );
+
+  if (shelf) {
+    server.registerTool(
+      "curation_brief",
+      {
+        title: "Curation brief",
+        description:
+          "Read this before you add readings: who the reader is, how to write an entry and what the catalogue already holds.",
+        annotations: readOnly,
+      },
+      () => withLibrary((library) => ({ content: [{ type: "text", text: curationBrief(library) }] })),
+    );
+
+    server.registerTool(
+      "add_readings",
+      {
+        title: "Add readings",
+        description:
+          "Add readings you have read and written up to the reader's catalogue, following curation_brief. Duplicates and readings no focus would show are skipped and reported.",
+        inputSchema: z.object({ readings: z.array(Reading).min(1).max(20) }),
+        annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+      },
+      ({ readings }) =>
+        answer(async () => {
+          const { added, skipped } = await shelf.add(readings);
+          const text = [
+            `Added ${added.length}${added.length ? `: ${added.map((reading) => reading.id).join(", ")}` : ""}.`,
+            ...skipped.map(({ id, reason }) => `Skipped ${id}: ${reason}.`),
+          ].join("\n");
+          return { content: [{ type: "text", text }] };
+        }),
+    );
+
+    // Only the card calls this one. Hosts keep app-only tools away from the model.
+    server.registerTool(
+      "mark_seen",
+      {
+        title: "Mark seen",
+        description: "The card reports the readings the reader has finished, so they do not come back.",
+        inputSchema: z.object({ ids: z.array(id).min(1).max(100) }),
+        annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+        _meta: { ui: { visibility: ["app"] } },
+      },
+      ({ ids }) =>
+        answer(async () => {
+          await shelf.markSeen(ids);
+          return { content: [] };
+        }),
+    );
+  }
 
   return server;
 }
