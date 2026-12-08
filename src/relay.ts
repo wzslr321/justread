@@ -1,5 +1,6 @@
 import { Client, ProtocolError, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { Server, type CallToolResult } from "@modelcontextprotocol/server";
+import { STANDING } from "./server.ts";
 import metadata from "../package.json" with { type: "json" };
 
 /**
@@ -8,7 +9,8 @@ import metadata from "../package.json" with { type: "json" };
  */
 export function relay(address: string) {
   const info = { name: metadata.name, title: "JustRead", version: metadata.version };
-  const server = new Server(info, { capabilities: { tools: {}, resources: {} } });
+  // A feed elsewhere is the reader's own, so the model gets the same standing instructions as from the feed itself.
+  const server = new Server(info, { capabilities: { tools: {}, resources: {} }, instructions: STANDING });
   let feed: Promise<Client> | undefined;
 
   /** Connects on the first request, and again after a failure. */
