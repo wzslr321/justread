@@ -53,7 +53,7 @@ test("opens with three readings and loads the rest as the reader scrolls", async
   await card.getByRole("heading", { name: "Testy przeszły. Czy maintainer przyjąłby ten PR?" }).waitFor();
   assert.equal(await card.getByRole("heading").count(), 3, "nothing loads while the end of the list is off screen");
 
-  const end = card.getByText("To wszystko w tym fokusie.");
+  const end = card.getByText("That is everything in this focus.");
   while (!(await end.isVisible())) await page.mouse.wheel(0, 500);
   const titles = await card.getByRole("heading").allTextContents();
   assert.equal(titles.length, 15);
@@ -68,7 +68,7 @@ test("tells a server that keeps track which shorts went by and which articles we
   await article.getByRole("heading").waitFor();
 
   // Reaching the end of the page means the shorts on it are done. The unopened article stays for later.
-  await card.getByRole("button", { name: "Pokaż kolejne" }).scrollIntoViewIfNeeded();
+  await card.getByRole("button", { name: "Show more" }).scrollIntoViewIfNeeded();
   assert.deepEqual((await asked("seen"))[0]?.detail, { ids: ["what-counts-as-done", "infra-noise"] });
 
   await article.click({ position: { x: 20, y: 20 } });
@@ -84,8 +84,8 @@ test("switches focus and time limit, and tells the model what is on screen", asy
   assert.equal(await factories.getAttribute("aria-checked"), "true", "the pill answers before the server does");
   await card.getByRole("heading", { name: "Po co Stripe drugi agent, skoro pierwszy dowiózł integrację?" }).waitFor();
 
-  await card.getByRole("radio", { name: "do 1 min" }).click();
-  await card.getByText("To wszystko do 1 min w tym fokusie.").waitFor();
+  await card.getByRole("radio", { name: "up to 1 min" }).click();
+  await card.getByText("That is everything up to 1 min in this focus.").waitFor();
   assert.equal(await card.getByRole("heading").count(), 1);
   await card.getByRole("heading", { name: "Kto pilnuje wymagań, gdy agent może zmienić również test?" }).waitFor();
 
@@ -113,11 +113,11 @@ test("an article opens its note on a tap; the original and the chat are one more
   await note.waitFor();
   assert.equal(await reading.getByRole("button", { expanded: true }).count(), 1);
 
-  await reading.getByRole("link", { name: "Otwórz oryginał" }).click();
+  await reading.getByRole("link", { name: "Open original" }).click();
   const opened = (await asked("open")).map((entry) => entry.detail.url);
   assert.deepEqual(opened, ["https://metr.org/notes/2026-03-10-many-swe-bench-passing-prs-would-not-be-merged-into-main/"]);
 
-  await reading.getByRole("button", { name: "Omów w czacie" }).click();
+  await reading.getByRole("button", { name: "Discuss in chat" }).click();
   const [message] = await asked("message");
   assert.match(message!.detail.content[0].text, /Testy przeszły/);
   assert.equal(await note.isVisible(), true, "the note stays open after both");
@@ -128,12 +128,12 @@ test("a short is there to read at once, with its sources or its original", async
   const [synthesis, post] = [card.locator("ol > li").nth(1), card.locator("ol > li").nth(2)];
   assert.equal(await synthesis.getByText("W τ-bench klient może usłyszeć").isVisible(), true);
   assert.equal(await synthesis.getByRole("button", { expanded: false }).count(), 0, "nothing to open");
-  assert.equal(await synthesis.getByText("35 sek").count() + (await synthesis.getByText("35", { exact: true }).count()), 1);
-  assert.equal(await post.getByRole("link", { name: "Otwórz oryginał" }).count(), 1);
+  assert.equal(await synthesis.getByText("35 sec").count() + (await synthesis.getByText("35", { exact: true }).count()), 1);
+  assert.equal(await post.getByRole("link", { name: "Open original" }).count(), 1);
 
-  const sources = synthesis.getByRole("list", { name: "Źródła" }).getByRole("link");
+  const sources = synthesis.getByRole("list", { name: "Sources" }).getByRole("link");
   assert.equal(await sources.count(), 3);
-  assert.equal(await synthesis.getByRole("link", { name: "Otwórz oryginał" }).count(), 0);
+  assert.equal(await synthesis.getByRole("link", { name: "Open original" }).count(), 0);
 
   await sources.nth(1).click();
   assert.deepEqual((await asked("open")).map((entry) => entry.detail.url), ["https://arxiv.org/abs/2310.06770"]);
@@ -142,18 +142,18 @@ test("a short is there to read at once, with its sources or its original", async
 test("starts from the model's arguments", async () => {
   const { card } = await open(`?query=${encodeURIComponent(JSON.stringify({ maxMinutes: 2, ids: ["infra-noise"] }))}`);
   await card.getByRole("heading").first().and(card.getByRole("heading", { name: /^Sześć punktów procentowych/ })).waitFor();
-  assert.equal(await card.getByRole("radio", { name: "do 2 min" }).getAttribute("aria-checked"), "true");
+  assert.equal(await card.getByRole("radio", { name: "up to 2 min" }).getAttribute("aria-checked"), "true");
 });
 
 test("says what went wrong and recovers", async () => {
   const { card } = await open("?fail=1");
   await card.getByRole("radio", { name: "Software factories" }).click();
-  await card.getByRole("alert").getByText("Nie udało się pobrać lektur.").waitFor();
-  await card.getByRole("button", { name: "Spróbuj ponownie" }).click();
+  await card.getByRole("alert").getByText("Could not load the readings.").waitFor();
+  await card.getByRole("button", { name: "Try again" }).click();
   await card.getByRole("heading", { name: /^Po co Stripe drugi agent/ }).waitFor();
 
   const cancelled = await open("?cancelled");
-  await cancelled.card.getByRole("button", { name: "Spróbuj ponownie" }).click();
+  await cancelled.card.getByRole("button", { name: "Try again" }).click();
   await cancelled.card.getByRole("heading", { name: /^Testy przeszły/ }).waitFor();
 });
 
@@ -169,4 +169,10 @@ test("stands on its own in dark mode and without a host palette", async () => {
   await heading.waitFor();
   assert.equal(await heading.evaluate((element) => getComputedStyle(element).color), "rgb(243, 241, 234)");
   await snapshot(bare.page, "bare");
+});
+
+test("speaks Polish to a reader whose Claude is in Polish", async () => {
+  const { card } = await open("?lang=pl");
+  await card.getByRole("radio", { name: "do 1 min" }).waitFor();
+  assert.equal(await card.getByRole("link", { name: "Otwórz oryginał" }).count() > 0, true);
 });

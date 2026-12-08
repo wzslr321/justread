@@ -2,7 +2,7 @@
 
 A reading feed inside your Claude chats. An agent goes through arXiv, Hacker News and engineering blogs for you, keeps what matches your interests and writes it up. When you have a minute you open the feed and read, instead of scrolling X or Reddit.
 
-<img src="preview.png" width="360" alt="JustRead in a chat: focus buttons, time limits, a short to read on the spot and an article with its reading time.">
+https://github.com/user-attachments/assets/9b92a9ad-c098-443c-9cb1-52f01c8bcfc9
 
 A short is a note you read on the spot, like a post. An article comes with a note and its reading time. What you have read does not come back.
 
@@ -32,4 +32,4 @@ To look before you set anything up, do step 1 alone. You get a starter collectio
 - [Read from files on your computer instead](docs/personalize.md)
 - [How it works and how to develop it](docs/develop.md)
 
-Version 0.0.0, a pilot. The card and the starter notes are in Polish for now.
+Version 0.0.0, a pilot. The card speaks English and Polish and follows the language of your Claude. The starter notes are in Polish for now.

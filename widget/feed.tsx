@@ -1,10 +1,20 @@
-import { useEffect, useEffectEvent, useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import {
+  createContext,
+  use,
+  useEffect,
+  useEffectEvent,
+  useId,
+  useRef,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
 import { secondsToRead, type Feed, type Reading } from "../src/contract.ts";
-import { copy } from "./copy.ts";
+import { copyFor, type Copy } from "./copy.ts";
 import { useFeed } from "./use-feed.ts";
 
 /** Reading time sits in a narrow rail on the left; everything else lines up beside it. */
@@ -15,6 +25,10 @@ const PROSE = "text-[0.9375rem]/[1.55] text-pretty";
 /** Polish typesetting keeps one-letter words ("w", "i", "z") with the word that follows. */
 const tidy = (text: string) => text.replace(/(?<=^|\s)([aiouwz])\s/gi, "$1 ");
 
+/** The card's words in the reader's language. */
+const Words = createContext<Copy>(copyFor());
+const useCopy = () => use(Words);
+
 type RowProps = {
   reading: Reading;
   visited: boolean;
@@ -24,55 +38,92 @@ type RowProps = {
 };
 
 export function ReadingFeed() {
-  const { feed, loading, failed, visited, retry, filter, more, end, read, open, discuss } = useFeed();
+  const {
+    feed,
+    copy,
+    loading,
+    failed,
+    visited,
+    retry,
+    filter,
+    more,
+    end,
+    read,
+    open,
+    discuss,
+  } = useFeed();
 
   if (!feed) {
-    return <main className="py-1">{failed ? <Failure onRetry={retry} /> : <Placeholders count={3} />}</main>;
+    return (
+      <Words value={copy}>
+        <main className="py-1">
+          {failed ? <Failure onRetry={retry} /> : <Placeholders count={3} />}
+        </main>
+      </Words>
+    );
   }
 
   return (
-    <main className="flex max-w-2xl flex-col gap-7 py-1">
-      <Filters feed={feed} onChange={filter} />
+    <Words value={copy}>
+      <main className="flex max-w-2xl flex-col gap-7 py-1">
+        <Filters feed={feed} onChange={filter} />
 
-      {failed !== "replace" && feed.readings.length > 0 && (
-        <ol
-          aria-busy={loading === "replace"}
-          className={cn("flex flex-col gap-7 transition-opacity", loading === "replace" && "opacity-40")}
-        >
-          {feed.readings.map((reading) => {
-            const Row = reading.minutes ? Article : Short;
-            return (
-              <Row
-                key={reading.id}
-                reading={reading}
-                visited={visited.has(reading.id)}
-                onRead={read}
-                onOpen={open}
-                onDiscuss={discuss}
-              />
-            );
-          })}
-        </ol>
-      )}
+        {failed !== "replace" && feed.readings.length > 0 && (
+          <ol
+            aria-busy={loading === "replace"}
+            className={cn(
+              "flex flex-col gap-7 transition-opacity",
+              loading === "replace" && "opacity-40",
+            )}
+          >
+            {feed.readings.map((reading) => {
+              const Row = reading.minutes ? Article : Short;
+              return (
+                <Row
+                  key={reading.id}
+                  reading={reading}
+                  visited={visited.has(reading.id)}
+                  onRead={read}
+                  onOpen={open}
+                  onDiscuss={discuss}
+                />
+              );
+            })}
+          </ol>
+        )}
 
-      {failed ? (
-        <Failure onRetry={retry} />
-      ) : loading === "append" ? (
-        <Placeholders count={2} />
-      ) : loading ? null : feed.more ? (
-        <More onMore={more} />
-      ) : (
-        <End onEnd={end}>
-          {feed.readings.length ? copy.end(feed.maxMinutes) : feed.maxMinutes ? copy.nothingFits : copy.nothingYet}
-        </End>
-      )}
-    </main>
+        {failed ? (
+          <Failure onRetry={retry} />
+        ) : loading === "append" ? (
+          <Placeholders count={2} />
+        ) : loading ? null : feed.more ? (
+          <More onMore={more} />
+        ) : (
+          <End onEnd={end}>
+            {feed.readings.length
+              ? copy.end(feed.maxMinutes)
+              : feed.maxMinutes
+                ? copy.nothingFits
+                : copy.nothingYet}
+          </End>
+        )}
+      </main>
+    </Words>
   );
 }
 
-function Filters({ feed, onChange }: { feed: Feed; onChange: ReturnType<typeof useFeed>["filter"] }) {
+function Filters({
+  feed,
+  onChange,
+}: {
+  feed: Feed;
+  onChange: ReturnType<typeof useFeed>["filter"];
+}) {
+  const copy = useCopy();
   // One minute keeps to shorts.
-  const limits = [...new Set([1, 15, feed.maxMinutes ?? 1])].sort((a, b) => a - b);
+  const limits = [...new Set([1, 15, feed.maxMinutes ?? 1])].sort(
+    (a, b) => a - b,
+  );
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5">
@@ -104,7 +155,9 @@ function Filters({ feed, onChange }: { feed: Feed; onChange: ReturnType<typeof u
         spacing={1.5}
         aria-label={copy.timeLimit}
         value={String(feed.maxMinutes ?? "")}
-        onValueChange={(minutes) => onChange({ maxMinutes: minutes ? Number(minutes) : null })}
+        onValueChange={(minutes) =>
+          onChange({ maxMinutes: minutes ? Number(minutes) : null })
+        }
       >
         {limits.map((minutes) => (
           <ToggleGroupItem
@@ -128,7 +181,15 @@ function Short({ reading, visited, onOpen, onDiscuss }: RowProps) {
       <article className="flex flex-col items-start gap-1">
         <Byline reading={reading} />
         {reading.title && (
-          <h2 className={cn(PROSE, "font-semibold", visited && "text-muted-foreground")}>{tidy(reading.title)}</h2>
+          <h2
+            className={cn(
+              PROSE,
+              "font-semibold",
+              visited && "text-muted-foreground",
+            )}
+          >
+            {tidy(reading.title)}
+          </h2>
         )}
         <Note text={reading.description} />
         <div className="mt-1.5 flex flex-col items-start gap-1">
@@ -150,7 +211,12 @@ function Article({ reading, visited, onRead, onOpen, onDiscuss }: RowProps) {
         <Time reading={reading} />
         <div>
           <div className="flex items-start justify-between gap-3">
-            <h2 className={cn("text-[1.0625rem]/[1.35] font-semibold text-balance", visited && "text-muted-foreground")}>
+            <h2
+              className={cn(
+                "text-[1.0625rem]/[1.35] font-semibold text-balance",
+                visited && "text-muted-foreground",
+              )}
+            >
               <button
                 type="button"
                 aria-expanded={expanded}
@@ -164,10 +230,19 @@ function Article({ reading, visited, onRead, onOpen, onDiscuss }: RowProps) {
                 {reading.title && tidy(reading.title)}
               </button>
             </h2>
-            <Chevron className={cn("mt-1 transition-transform", expanded && "rotate-180")} />
+            <Chevron
+              className={cn(
+                "mt-1 transition-transform",
+                expanded && "rotate-180",
+              )}
+            />
           </div>
           <Byline reading={reading} className="mt-1" />
-          {reading.angle && <p className={cn(PROSE, "mt-2 text-foreground/80")}>{tidy(reading.angle)}</p>}
+          {reading.angle && (
+            <p className={cn(PROSE, "mt-2 text-foreground/80")}>
+              {tidy(reading.angle)}
+            </p>
+          )}
         </div>
       </div>
 
@@ -183,6 +258,7 @@ function Article({ reading, visited, onRead, onOpen, onDiscuss }: RowProps) {
 
 /** Big numerals for the minutes an article asks of you, small ones for the seconds a short takes. */
 function Time({ reading }: { reading: Reading }) {
+  const copy = useCopy();
   const seconds = secondsToRead(reading);
   const [value, unit] =
     seconds < 60
@@ -213,7 +289,13 @@ function Note({ text }: { text: string }) {
   );
 }
 
-function Byline({ reading, className }: { reading: Reading; className?: string }) {
+function Byline({
+  reading,
+  className,
+}: {
+  reading: Reading;
+  className?: string;
+}) {
   return (
     <p className={cn("text-sm", className)}>
       <span className="font-medium">{reading.source}</span>
@@ -228,10 +310,19 @@ function Byline({ reading, className }: { reading: Reading; className?: string }
 }
 
 /** Where a reading leads: its sources, the original, the chat. Quiet under a short, prominent under an open note. */
-function Next({ reading, quiet = false, onOpen, onDiscuss }: Pick<RowProps, "reading" | "onOpen" | "onDiscuss"> & { quiet?: boolean }) {
+function Next({
+  reading,
+  quiet = false,
+  onOpen,
+  onDiscuss,
+}: Pick<RowProps, "reading" | "onOpen" | "onDiscuss"> & { quiet?: boolean }) {
+  const copy = useCopy();
   const sources = reading.links ?? [];
   const link = { target: "_blank", rel: "noreferrer" };
-  const button = cn("rounded-full pointer-coarse:h-10", quiet && "font-normal text-muted-foreground");
+  const button = cn(
+    "rounded-full pointer-coarse:h-10",
+    quiet && "font-normal text-muted-foreground",
+  );
 
   return (
     <>
@@ -255,8 +346,17 @@ function Next({ reading, quiet = false, onOpen, onDiscuss }: Pick<RowProps, "rea
       <div className={cn("flex flex-wrap", quiet ? "-ml-3" : "gap-2")}>
         {/* A synthesis has no single original; its sources are the links above. */}
         {!sources.some((source) => source.url === reading.url) && (
-          <Button asChild size="sm" variant={quiet ? "ghost" : "default"} className={button}>
-            <a {...link} href={reading.url} onClick={(event) => onOpen(event, reading.url, reading.id)}>
+          <Button
+            asChild
+            size="sm"
+            variant={quiet ? "ghost" : "default"}
+            className={button}
+          >
+            <a
+              {...link}
+              href={reading.url}
+              onClick={(event) => onOpen(event, reading.url, reading.id)}
+            >
               {copy.open}
             </a>
           </Button>
@@ -299,7 +399,9 @@ function useWhenVisible<Target extends Element>(callback: () => void) {
   const whenVisible = useEffectEvent(callback);
 
   useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => entry?.isIntersecting && whenVisible());
+    const observer = new IntersectionObserver(
+      ([entry]) => entry?.isIntersecting && whenVisible(),
+    );
     if (target.current) observer.observe(target.current);
     return () => observer.disconnect();
   }, []);
@@ -309,6 +411,7 @@ function useWhenVisible<Target extends Element>(callback: () => void) {
 
 /** A real button, pressed for you when you scroll down to it. */
 function More({ onMore }: { onMore: () => void }) {
+  const copy = useCopy();
   const button = useWhenVisible<HTMLButtonElement>(onMore);
 
   return (
@@ -328,13 +431,17 @@ function More({ onMore }: { onMore: () => void }) {
 
 function End({ children, onEnd }: { children: ReactNode; onEnd: () => void }) {
   return (
-    <p ref={useWhenVisible<HTMLParagraphElement>(onEnd)} className={cn(RAIL, "text-sm text-muted-foreground")}>
+    <p
+      ref={useWhenVisible<HTMLParagraphElement>(onEnd)}
+      className={cn(RAIL, "text-sm text-muted-foreground")}
+    >
       <span className={BESIDE_RAIL}>{children}</span>
     </p>
   );
 }
 
 function Failure({ onRetry }: { onRetry?: () => void }) {
+  const copy = useCopy();
   return (
     <div role="alert" className={RAIL}>
       <p className={cn(BESIDE_RAIL, "text-sm")}>{copy.failed}</p>

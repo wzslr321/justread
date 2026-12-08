@@ -1,6 +1,7 @@
 {
   "name": "justread",
   "version": "0.0.0",
+  "license": "MIT",
   "private": true,
   "description": "A reading feed for Claude that an agent fills for you: shorts to read on the spot, articles with a note, nothing you have already read.",
   "type": "module",
