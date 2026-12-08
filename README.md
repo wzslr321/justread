@@ -1,10 +1,10 @@
 # JustRead
 
-Ask Claude for something to read and scroll through picks in the chat. Each reading shows how long it takes and which question it answers. Tap one to read the note, then open the original or talk it over with Claude. The starter collection has 19 Polish reading notes on agent evals and software factories. Most originals are in English.
+Ask Claude for something to read and scroll through picks in the chat. A short is there to read on the spot, in well under a minute, the way you read a post. An article shows how long it takes and which question it answers. Tap it to read the note, then open the original or talk it over with Claude. The starter collection has 8 shorts and 11 articles in Polish on agent evals and software factories. Most originals are in English.
 
 JustRead is a private pilot. The first public release will be `0.1.0`, after repository cleanup and maintainer approval.
 
-<img src="preview.png" width="360" alt="JustRead in a chat: focus buttons, time limits and a list of readings with their reading times.">
+<img src="preview.png" width="360" alt="JustRead in a chat: focus buttons, time limits, a short to read on the spot and an article with its reading time.">
 
 ## Add to Claude Desktop
 
@@ -12,7 +12,7 @@ JustRead is a private pilot. The first public release will be `0.1.0`, after rep
 2. Open **`justread.mcpb`** in Claude Desktop and leave the optional profile blank. You can also install it from the [Extensions settings](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop).
 3. In a chat, ask **“Use JustRead. I have two minutes. How does hardware affect agent evals?”**
 
-The feed opens with three readings and loads more as you scroll. Tap a focus to switch topics, or **do 5 min** to keep to short reads. Tap a reading to open its note. From there, **Otwórz oryginał** opens the source and **Omów w czacie** asks Claude about it.
+The feed opens with three readings and loads more as you scroll. Tap a focus to switch topics, or **do 1 min** to keep to shorts. Tap an article to open its note. Under a short or an open note, **Otwórz oryginał** opens the source and **Omów w czacie** asks Claude about it.
 
 For an open request the feed follows your profile. For a specific question, Claude reads the list of readings in the focus, along with what your profile says you want from it, and puts its picks first. [Set your own focuses and sources](docs/personalize.md)
 

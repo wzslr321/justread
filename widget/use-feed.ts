@@ -94,7 +94,7 @@ export function useFeed() {
 /** Tells the model what the reader sees after tapping around, so "the second one" means something in chat. */
 function onScreen(feed: Feed) {
   const limit = feed.maxMinutes ? `, up to ${feed.maxMinutes} min` : "";
-  const list = feed.readings.map((reading, index) => `${index + 1}. ${reading.id}: ${reading.title}`);
+  const list = feed.readings.map((reading, index) => `${index + 1}. ${reading.id}: ${reading.title ?? reading.source}`);
   return {
     content: [{ type: "text" as const, text: [`JustRead shows focus "${feed.focus}"${limit}:`, ...list].join("\n") }],
   };

@@ -19,9 +19,11 @@ Each focus has a short button `label`. Its `topics` select eligible readings, an
 }
 ```
 
-To make another button, add a focus with a unique lowercase, hyphenated ID. The starter topic IDs are `agent-evals` and `software-factories`. You can include an ordered `picks` array of article IDs on a focus, or add known article IDs to `read` to exclude them across all focuses. A new subject needs readings with a matching topic. Use [readings.json](../readings.json) as a template. Each reading needs a unique `id`, `topics`, `title`, `source`, `format`, `minutes`, `description` and an HTTPS `url`. The `description` is the note a reader opens. An optional `angle` is the sentence or two shown before that, and what Claude compares when it chooses.
+To make another button, add a focus with a unique lowercase, hyphenated ID. The starter topic IDs are `agent-evals` and `software-factories`. You can include an ordered `picks` array of article IDs on a focus, or add known article IDs to `read` to exclude them across all focuses. A new subject needs readings with a matching topic. Use [readings.json](../readings.json) as a template. Each reading needs a unique `id`, `topics`, `source`, `description` and an HTTPS `url`.
 
-If you keep your interests in Markdown, wrap the same JSON in a fenced block labelled `reading-profile` and choose the Markdown file. The reader loads the profile on every request, so edits show up the next time you ask.
+A reading comes in two sizes. An article also has a `title`, a `format` and the `minutes` its original takes. Its `description` is the note a reader opens, and an optional `angle` is the sentence or two shown before that, and what Claude compares when it chooses. Leave `minutes` out to make a short. Its `description` is the whole reading, shown at once like a post, so keep it to what you can read in under a minute. A `title` and a `format` are optional on a short. In any `description`, a blank line starts a new paragraph.
+
+If you keep your interests in Markdown, wrap the same JSON in a fenced block labelled `reading-profile` and choose the Markdown file. The reader loads the profile on every request, so edits show up the next time you ask. If a file is missing or a field is wrong, Claude says which one. That message names fields and never repeats what they hold.
 
 The chat receives the focus labels and the readings on screen. When Claude browses a focus to answer a specific question, it also receives that focus’s `context` and the list of readings in it. The rest of a Markdown note stays on your machine.
 

@@ -2,12 +2,14 @@ import assert from "node:assert/strict";
 import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { Client, StreamableHTTPClientTransport, type Transport } from "@modelcontextprotocol/client";
+import { Client, InMemoryTransport, StreamableHTTPClientTransport, type Transport } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 import { getToolUiResourceUri } from "@modelcontextprotocol/ext-apps/app-bridge";
 import { RESOURCE_MIME_TYPE } from "@modelcontextprotocol/ext-apps/server";
 import { unstable_startWorker as startWorker } from "wrangler";
 import { Feed } from "../src/contract.ts";
+import { openLibrary } from "../src/library.ts";
+import { createServer } from "../src/server.ts";
 
 /** What any host should be able to do with the server, whichever way it connects. */
 async function readThrough(transport: Transport) {
@@ -36,7 +38,7 @@ async function readThrough(transport: Transport) {
 
     // The model's way to answer a specific question: browse, choose, show.
     const browsed = text(await call("browse_readings", { focus: "Agent evals", maxMinutes: 2 }));
-    assert.match(browsed, /infra-noise: .*\(Anthropic Engineering, Krótka lektura, 1 min\)/);
+    assert.match(browsed, /infra-noise: .*\(Anthropic Engineering, Krótka lektura, short, 25 s\)/);
     assert.doesNotMatch(browsed, /metr-mergeable-patches/);
     const chosen = Feed.parse((await call("show_readings", { maxMinutes: 2, ids: ["infra-noise"] })).structuredContent);
     assert.equal(chosen.readings[0]?.id, "infra-noise");
@@ -51,6 +53,19 @@ async function readThrough(transport: Transport) {
     await client.close();
   }
 }
+
+test("a short needs neither a title nor a format: the model sees how its note starts", async () => {
+  const short = { id: "post", topics: ["notes"], source: "Ada", description: "Pierwsza myśl.\n\nDruga myśl.", url: "https://example.com/post" };
+  const library = openLibrary({ focuses: [{ id: "notes", label: "Notes" }] }, [short]);
+  const [near, far] = InMemoryTransport.createLinkedPair();
+  const client = new Client({ name: "justread-test", version: "0.0.0" });
+  await Promise.all([createServer("", () => library).connect(far), client.connect(near)]);
+
+  const shown = await client.callTool({ name: "show_readings", arguments: { maxMinutes: 1 } });
+  assert.match(JSON.stringify(shown.content), /post: Pierwsza myśl\. Druga myśl\. \(Ada, short, 5 s\)/);
+  assert.deepEqual(Feed.parse(shown.structuredContent).readings, [short]);
+  await client.close();
+});
 
 // Set JUSTREAD_EXTENSION_DIR to an unpacked .mcpb to test the server Claude Desktop will actually run.
 const extension = process.env.JUSTREAD_EXTENSION_DIR;
@@ -69,6 +84,7 @@ test("the desktop server reports an unreadable profile without leaking it", asyn
     await client.connect(new StdioClientTransport({ command: process.execPath, args, env, stderr: "pipe" }));
     const result = await client.callTool({ name: "show_readings", arguments: {} });
     assert.equal(result.isError, true);
+    assert.match(JSON.stringify(result), /The config file could not be read\./);
     assert.doesNotMatch(JSON.stringify(result), /private-profile/);
   } finally {
     await client.close();

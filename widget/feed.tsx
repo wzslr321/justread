@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
-import type { Feed, Reading } from "../src/contract.ts";
+import { secondsToRead, type Feed, type Reading } from "../src/contract.ts";
 import { copy } from "./copy.ts";
 import { useFeed } from "./use-feed.ts";
 
@@ -14,6 +14,13 @@ const PROSE = "text-[0.9375rem]/[1.55] text-pretty";
 
 /** Polish typesetting keeps one-letter words ("w", "i", "z") with the word that follows. */
 const tidy = (text: string) => text.replace(/(?<=^|\s)([aiouwz])\s/gi, "$1 ");
+
+type RowProps = {
+  reading: Reading;
+  visited: boolean;
+  onOpen: (event: MouseEvent, url: string, id?: string) => void;
+  onDiscuss?: (reading: Reading) => void;
+};
 
 export function ReadingFeed() {
   const { feed, loading, failed, visited, retry, filter, more, open, discuss } = useFeed();
@@ -31,15 +38,18 @@ export function ReadingFeed() {
           aria-busy={loading === "replace"}
           className={cn("flex flex-col gap-7 transition-opacity", loading === "replace" && "opacity-40")}
         >
-          {feed.readings.map((reading) => (
-            <Row
-              key={reading.id}
-              reading={reading}
-              visited={visited.has(reading.id)}
-              onOpen={open}
-              onDiscuss={discuss}
-            />
-          ))}
+          {feed.readings.map((reading) => {
+            const Row = reading.minutes ? Article : Short;
+            return (
+              <Row
+                key={reading.id}
+                reading={reading}
+                visited={visited.has(reading.id)}
+                onOpen={open}
+                onDiscuss={discuss}
+              />
+            );
+          })}
         </ol>
       )}
 
@@ -61,7 +71,8 @@ export function ReadingFeed() {
 }
 
 function Filters({ feed, onChange }: { feed: Feed; onChange: ReturnType<typeof useFeed>["filter"] }) {
-  const limits = [...new Set([5, 15, feed.maxMinutes ?? 5])].sort((a, b) => a - b);
+  // One minute keeps to shorts.
+  const limits = [...new Set([1, 15, feed.maxMinutes ?? 1])].sort((a, b) => a - b);
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5">
@@ -109,23 +120,34 @@ function Filters({ feed, onChange }: { feed: Feed; onChange: ReturnType<typeof u
   );
 }
 
-/** Closed, a reading shows what it is about. A tap anywhere on it opens the note. */
-function Row(props: {
-  reading: Reading;
-  visited: boolean;
-  onOpen: (event: MouseEvent, url: string, id?: string) => void;
-  onDiscuss?: (reading: Reading) => void;
-}) {
-  const { reading, visited, onOpen, onDiscuss } = props;
+/** A short is read where it stands, like a post: who it is from, then the note itself. */
+function Short({ reading, visited, onOpen, onDiscuss }: RowProps) {
+  return (
+    <li className={RAIL}>
+      <Time reading={reading} />
+      <article className="flex flex-col items-start gap-1">
+        <Byline reading={reading} />
+        {reading.title && (
+          <h2 className={cn(PROSE, "font-semibold", visited && "text-muted-foreground")}>{tidy(reading.title)}</h2>
+        )}
+        <Note text={reading.description} />
+        <div className="mt-1.5 flex flex-col items-start gap-1">
+          <Next quiet reading={reading} onOpen={onOpen} onDiscuss={onDiscuss} />
+        </div>
+      </article>
+    </li>
+  );
+}
+
+/** An article shows what it is about. A tap anywhere on it opens the note; the original is one more tap away. */
+function Article({ reading, visited, onOpen, onDiscuss }: RowProps) {
   const [expanded, setExpanded] = useState(false);
   const note = useId();
-  const sources = reading.links ?? [];
-  const link = { target: "_blank", rel: "noreferrer" };
 
   return (
     <li>
       <div className={cn(RAIL, "relative")}>
-        <Minutes value={reading.minutes} />
+        <Time reading={reading} />
         <div>
           <div className="flex items-start justify-between gap-3">
             <h2 className={cn("text-[1.0625rem]/[1.35] font-semibold text-balance", visited && "text-muted-foreground")}>
@@ -136,77 +158,118 @@ function Row(props: {
                 className="rounded-sm text-left outline-none after:absolute after:inset-0 after:cursor-pointer focus-visible:ring-[3px] focus-visible:ring-ring/50"
                 onClick={() => setExpanded(!expanded)}
               >
-                {tidy(reading.title)}
+                {reading.title && tidy(reading.title)}
               </button>
             </h2>
             <Chevron className={cn("mt-1 transition-transform", expanded && "rotate-180")} />
           </div>
-          <p className="mt-1 text-sm">
-            <span className="font-medium">{reading.source}</span>
-            <span className="sr-only">, </span>
-            <span className="ml-2 text-muted-foreground">{reading.format}</span>
-          </p>
+          <Byline reading={reading} className="mt-1" />
           {reading.angle && <p className={cn(PROSE, "mt-2 text-foreground/80")}>{tidy(reading.angle)}</p>}
         </div>
       </div>
 
       <div id={note} hidden={!expanded} className={cn(RAIL, "mt-3")}>
         <div className={cn(BESIDE_RAIL, "flex flex-col items-start gap-3.5")}>
-          <p className={PROSE}>{tidy(reading.description)}</p>
-
-          {sources.length > 0 && (
-            <ul aria-label={copy.sources} className="flex flex-col gap-1.5 text-sm">
-              {sources.map((source) => (
-                <li key={source.url}>
-                  <a
-                    {...link}
-                    href={source.url}
-                    className="underline decoration-muted-foreground/50 underline-offset-4 hover:decoration-foreground"
-                    onClick={(event) => onOpen(event, source.url, reading.id)}
-                  >
-                    {source.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )}
-
-          <div className="flex flex-wrap gap-2">
-            {/* A synthesis has no single original; its sources are the links above. */}
-            {!sources.some((source) => source.url === reading.url) && (
-              <Button asChild size="sm" className="rounded-full pointer-coarse:h-10">
-                <a {...link} href={reading.url} onClick={(event) => onOpen(event, reading.url, reading.id)}>
-                  {copy.open}
-                </a>
-              </Button>
-            )}
-            {onDiscuss && (
-              <Button
-                variant="outline"
-                size="sm"
-                className="rounded-full shadow-none pointer-coarse:h-10"
-                onClick={() => onDiscuss(reading)}
-              >
-                {copy.discuss}
-              </Button>
-            )}
-          </div>
+          <Note text={reading.description} />
+          <Next reading={reading} onOpen={onOpen} onDiscuss={onDiscuss} />
         </div>
       </div>
     </li>
   );
 }
 
-function Minutes({ value }: { value: number }) {
-  const inHours = value >= 100;
+/** Big numerals for the minutes an article asks of you, small ones for the seconds a short takes. */
+function Time({ reading }: { reading: Reading }) {
+  const seconds = secondsToRead(reading);
+  const [value, unit] =
+    seconds < 60
+      ? [seconds, copy.seconds]
+      : seconds < 6000
+        ? [Math.round(seconds / 60), copy.minutes]
+        : [Math.round(seconds / 3600), copy.hours];
+  const size = reading.minutes
+    ? "text-[1.75rem]/[1.4375rem] font-semibold tracking-tight"
+    : "text-[0.9375rem]/5 font-medium text-muted-foreground";
 
   return (
     <p className="text-right">
-      <span className="block text-[1.75rem]/[1.4375rem] font-semibold tracking-tight tabular-nums">
-        {inHours ? Math.round(value / 60) : value}
-      </span>
-      <span className="text-xs text-muted-foreground">{inHours ? copy.hours : copy.minutes}</span>
+      <span className={cn("block tabular-nums", size)}>{value}</span>
+      <span className="text-xs text-muted-foreground">{unit}</span>
     </p>
+  );
+}
+
+/** A blank line in a note starts a new paragraph, the way it does in a post. */
+function Note({ text }: { text: string }) {
+  return (
+    <div className={cn(PROSE, "flex flex-col gap-2")}>
+      {text.split(/\n{2,}/).map((paragraph) => (
+        <p key={paragraph}>{tidy(paragraph)}</p>
+      ))}
+    </div>
+  );
+}
+
+function Byline({ reading, className }: { reading: Reading; className?: string }) {
+  return (
+    <p className={cn("text-sm", className)}>
+      <span className="font-medium">{reading.source}</span>
+      {reading.format && (
+        <>
+          <span className="sr-only">, </span>
+          <span className="ml-2 text-muted-foreground">{reading.format}</span>
+        </>
+      )}
+    </p>
+  );
+}
+
+/** Where a reading leads: its sources, the original, the chat. Quiet under a short, prominent under an open note. */
+function Next({ reading, quiet = false, onOpen, onDiscuss }: Omit<RowProps, "visited"> & { quiet?: boolean }) {
+  const sources = reading.links ?? [];
+  const link = { target: "_blank", rel: "noreferrer" };
+  const button = cn("rounded-full pointer-coarse:h-10", quiet && "font-normal text-muted-foreground");
+
+  return (
+    <>
+      {sources.length > 0 && (
+        <ul aria-label={copy.sources} className="flex flex-col gap-1.5 text-sm">
+          {sources.map((source) => (
+            <li key={source.url}>
+              <a
+                {...link}
+                href={source.url}
+                className="underline decoration-muted-foreground/50 underline-offset-4 hover:decoration-foreground"
+                onClick={(event) => onOpen(event, source.url, reading.id)}
+              >
+                {source.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <div className={cn("flex flex-wrap", quiet ? "-ml-3" : "gap-2")}>
+        {/* A synthesis has no single original; its sources are the links above. */}
+        {!sources.some((source) => source.url === reading.url) && (
+          <Button asChild size="sm" variant={quiet ? "ghost" : "default"} className={button}>
+            <a {...link} href={reading.url} onClick={(event) => onOpen(event, reading.url, reading.id)}>
+              {copy.open}
+            </a>
+          </Button>
+        )}
+        {onDiscuss && (
+          <Button
+            size="sm"
+            variant={quiet ? "ghost" : "outline"}
+            className={cn(button, "shadow-none")}
+            onClick={() => onDiscuss(reading)}
+          >
+            {copy.discuss}
+          </Button>
+        )}
+      </div>
+    </>
   );
 }
 
