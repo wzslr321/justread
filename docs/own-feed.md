@@ -45,7 +45,7 @@ Each focus becomes a button in the feed, and its description tells a curating ag
 Your own Claude fills the feed as you use it, in three ways.
 
 - **When you open it.** If few unread shorts are left in the focus, Claude shows the card and then finds new readings for next time.
-- **While it works with you.** In any chat where JustRead is connected, Claude adds a source it has read when the source fits one of your focuses.
+- **While it works with you.** In any chat where JustRead is connected, Claude is asked to add a source it has read when the source fits one of your focuses.
 - **When you ask.** **“Curate my JustRead feed”** or **“Add this to JustRead: `<link>`.”**
 
 Claude asks before it adds anything, until you choose **Always allow** for the tool.
