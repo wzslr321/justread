@@ -3,7 +3,9 @@ import test from "node:test";
 import type { Reading } from "../src/contract.ts";
 import { curationBrief } from "../src/curation.ts";
 import { selectFeed } from "../src/library.ts";
+import { createServer } from "../src/server.ts";
 import { openShelf } from "../src/shelf.ts";
+import { Client, InMemoryTransport } from "@modelcontextprotocol/client";
 import profile from "../profile.example.json" with { type: "json" };
 import readings from "../readings.json" with { type: "json" };
 
@@ -68,4 +70,21 @@ test("a saved profile replaces the starter one", async () => {
   const brief = curationBrief(library);
   assert.match(brief, /- judges "Judges" \(topics: agent-evals\): Private wish\./);
   assert.ok(brief.includes((readings[0] as Reading).url), "lists what the catalogue holds");
+});
+
+test("a feed asks the model to keep it fed, and to refill it when the shorts run out", async () => {
+  const own = shelf();
+  const [near, far] = InMemoryTransport.createLinkedPair();
+  const client = new Client({ name: "justread-test", version: "0.0.0" });
+  await Promise.all([createServer("", own.library, own).connect(far), client.connect(near)]);
+  const shown = async () => JSON.stringify((await client.callTool({ name: "show_readings", arguments: {} })).content);
+
+  assert.match(client.getInstructions() ?? "", /keep it fed as you work with them/);
+  assert.match(await shown(), /Unread in this focus: \d+, of them \d+ shorts\./);
+  assert.doesNotMatch(await shown(), /running low/);
+
+  const shorts = (await own.library()).readings.filter((reading) => !reading.minutes).map((reading) => reading.id);
+  await own.markSeen(shorts);
+  assert.match(await shown(), /of them 0 shorts\.[^]*running low[^]*curation_brief/);
+  await client.close();
 });
