@@ -40,7 +40,7 @@ const manifest = {
       title: "Your feed address",
       sensitive: true,
       required: false,
-      description: "Optional. The address of your own JustRead feed, ending in /mcp/ and your key. Leave blank to read from this computer.",
+      description: "Optional. The address of your own JustRead feed, ending in /mcp/ and its key. Leave blank for the starter collection.",
     },
     reading_config: {
       type: "file",
@@ -52,6 +52,7 @@ const manifest = {
   tools: [
     { name: "show_readings", description: "Open the reading feed." },
     { name: "browse_readings", description: "List the readings in a focus for the model to choose from." },
+    { name: "set_focuses", description: "With your own feed: save what you want to read about." },
     { name: "curation_brief", description: "With your own feed: what an agent reads before it adds readings." },
     { name: "add_readings", description: "With your own feed: add readings to it." },
   ],

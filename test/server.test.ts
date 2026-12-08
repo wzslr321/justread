@@ -173,6 +173,16 @@ test("everyone who connects to the Worker gets a feed of their own", { timeout: 
   await direct.connect(new StreamableHTTPClientTransport(new URL(`/mcp/${ada.key}`, base)));
   assert.equal(await firstShown(direct), "fresh-post");
 
+  // Without a connector, a reader starts a feed on a page and gets its address.
+  assert.match(await (await fetch(new URL("/new", base))).text(), /Start a new feed/);
+  const started = await (await fetch(new URL("/new", base), { method: "POST" })).text();
+  const address = /<code>([^<]+)<\/code>/.exec(started)?.[1] ?? "";
+  assert.match(address, /\/mcp\/[0-9a-f]{64}$/);
+  const fromExtension = new Client({ name: "justread-test", version: "0.0.0" });
+  t.after(() => fromExtension.close());
+  await fromExtension.connect(new StreamableHTTPClientTransport(new URL(address)));
+  assert.equal(await firstShown(fromExtension), "metr-mergeable-patches");
+
   const stranger = await connectReader(base, { feed: "existing", key: "not-a-key" });
   assert.equal(stranger.client, undefined);
   assert.match(stranger.result, /No feed has this key\./);
