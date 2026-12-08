@@ -8,6 +8,13 @@ import type { Shelf } from "./shelf.ts";
 import metadata from "../package.json" with { type: "json" };
 
 const CARD = "ui://justread/feed.html";
+
+/** What a model does unasked for a reader who has a feed of their own. Hosts show this to the model in every chat. */
+const STANDING =
+  "JustRead is this person's own reading feed, and you keep it fed as you work with them. When a source you read during any task fits one of their focuses and is worth their time, add it with add_readings; call curation_brief first, once in a conversation. When they say what they want to read more or less of, update their focuses with set_focuses. Add only what you have read.";
+
+/** With fewer unread shorts than this in a focus, the model is asked to find more. */
+const LOW = 3;
 const readOnly = { readOnlyHint: true, openWorldHint: false };
 
 const oneLine = (text: string) => text.replace(/\s+/g, " ");
@@ -24,7 +31,8 @@ function heading(reading: Reading) {
  * With a `shelf`, agents can add readings and the server remembers what the reader has seen.
  */
 export function createServer(cardHtml: string, loadLibrary: () => Library | Promise<Library>, shelf?: Shelf) {
-  const server = new McpServer({ name: metadata.name, title: "JustRead", version: metadata.version });
+  const info = { name: metadata.name, title: "JustRead", version: metadata.version };
+  const server = new McpServer(info, shelf ? { instructions: STANDING } : undefined);
   const withLibrary = (use: (library: Library) => CallToolResult) => answer(async () => use(await loadLibrary()));
 
   // A broken profile is the reader's to fix. The chat hears what to fix; the details stay in the server log.
@@ -59,9 +67,16 @@ export function createServer(cardHtml: string, loadLibrary: () => Library | Prom
         const feed: Feed = { ...selectFeed(library, query), tracksSeen: shelf !== undefined };
         const shown = feed.readings.map((reading) => `${heading(reading)}\n  ${reading.url}`).join("\n");
         const others = feed.focuses.filter((focus) => focus.id !== feed.focus).map((focus) => focus.label);
+        const unread = candidates(library, { focus: feed.focus }).pool;
+        const shorts = unread.filter((reading) => !reading.minutes).length;
         const text = [
           `Focus: ${feed.focus}${others.length ? `. Other focuses: ${others.join(", ")}` : ""}.`,
           shown || "Nothing fits. Try another focus or a longer time limit.",
+          // The feed refills when it is opened: the reader sees the card now and finds new shorts next time.
+          ...(shelf ? [`Unread in this focus: ${unread.length}, of them ${shorts} shorts.`] : []),
+          ...(shelf && shorts < LOW
+            ? ["The feed is running low. Once the card is up, find a few new readings for this focus and add them for next time: call curation_brief first."]
+            : []),
         ].join("\n");
         return { structuredContent: feed, content: [{ type: "text", text }] };
       }),

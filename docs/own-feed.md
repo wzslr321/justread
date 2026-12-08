@@ -34,13 +34,21 @@ Ask Claude in a chat:
 
 Each focus becomes a button in the feed, and its description tells a curating agent what to look for. [The profile format](personalize.md) says what a focus can hold.
 
-## Let an agent fill it
+## How the feed fills
 
-Ask Claude to set up a scheduled task, twice a day, with this prompt:
+Your own Claude fills the feed as you use it, in three ways.
+
+- **When you open it.** If few unread shorts are left in the focus, Claude shows the card and then finds new readings for next time.
+- **While it works with you.** In any chat where JustRead is connected, Claude adds a source it has read when the source fits one of your focuses.
+- **When you ask.** **“Curate my JustRead feed”** or **“Add this to JustRead: `<link>`.”**
+
+Claude asks before it adds anything, until you choose **Always allow** for the tool.
+
+To fill the feed on a clock instead, ask Claude for a scheduled task, twice a day, with this prompt:
 
 > Curate my JustRead feed. Call `curation_brief` first. Then find what was published since the last run on my focuses, read the originals, and add at most six entries with `add_readings`. Prefer shorts. If nothing is good enough, add nothing and say so.
 
-`curation_brief` tells the agent what your focuses are, how to write an entry and which pages the catalogue already holds. `add_readings` checks every entry, skips duplicates and reports what it left out. Any agent with the connector can curate the same way, and so can you from a chat: **“Add this to JustRead: `<link>`.”**
+`curation_brief` tells the agent what your focuses are, how to write an entry and which pages the catalogue already holds. `add_readings` checks every entry, skips duplicates and reports what it left out.
 
 ## What counts as seen
 

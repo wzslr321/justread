@@ -3,7 +3,7 @@
 JustRead is an [MCP App](https://github.com/modelcontextprotocol/ext-apps): a small server, plus a card that Claude draws in the chat.
 
 - **Choosing.** For an open request the feed shows the newest readings in your focus. For a specific question Claude first lists the focus with `browse_readings`, then opens the card with its picks on top.
-- **Curating.** `curation_brief` tells an agent who you are, how to write an entry and what the catalogue already holds. `add_readings` checks each entry and skips duplicates. The agent reads every original before it writes about it.
+- **Curating.** The server's instructions ask the model to add fitting sources as it works, and `show_readings` tells it when a focus is running low on shorts. `curation_brief` tells it who you are, how to write an entry and what the catalogue already holds. `add_readings` checks each entry and skips duplicates.
 - **Remembering.** A short counts as read when you reach the end of the page it is on, an article when you open its note or its original.
 - **Storing.** A feed is opened by its key. The Worker keeps a digest of the key, and under it your focuses, the added readings and the IDs of what you have read.
 
