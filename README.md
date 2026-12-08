@@ -13,9 +13,9 @@ You need Claude Desktop.
 1. Download `justread.mcpb` from the [latest release](https://github.com/wzslr321/justread/releases/latest) and open it in Claude Desktop.
 2. Open `/new` on a JustRead Worker and press **Start a new feed**. Copy the address it shows. Use a Worker someone shares with you, or [run your own](docs/own-feed.md) in three commands.
 3. Paste the address into **Your feed address** in the extension's settings.
-4. In a chat, say what you read and ask for the first batch: **“Use JustRead. Set my focuses to agent evals and Rust compilers, then curate my feed: find what is new on them and add the best of it.”**
+4. Ask in a chat: **“Use JustRead and show me something to read.”**
 
-Then ask **“Show me something to read from JustRead”** whenever you have a minute. The feed refills itself as you use it.
+The first time, Claude picks your focuses from what it knows about you, tells you what it chose and finds a first batch. Say so if you want other topics. After that the feed refills itself as you use it.
 
 To look before you set anything up, do step 1 alone. You get a starter collection of 19 notes.
 

@@ -80,8 +80,10 @@ test("a feed asks the model to keep it fed, and to refill it when the shorts run
   const shown = async () => JSON.stringify((await client.callTool({ name: "show_readings", arguments: {} })).content);
 
   assert.match(client.getInstructions() ?? "", /keep it fed as you work with them/);
+  assert.match(await shown(), /has not chosen focuses yet[^]*set_focuses/, "a new reader gets focuses without asking");
+  await own.setFocuses({ focuses: [{ id: "agent-evals", label: "Evals" }] });
   assert.match(await shown(), /Unread in this focus: \d+, of them \d+ shorts\./);
-  assert.doesNotMatch(await shown(), /running low/);
+  assert.doesNotMatch(await shown(), /running low|not chosen/);
 
   const shorts = (await own.library()).readings.filter((reading) => !reading.minutes).map((reading) => reading.id);
   await own.markSeen(shorts);
