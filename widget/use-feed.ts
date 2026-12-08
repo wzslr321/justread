@@ -2,7 +2,7 @@ import { useApp, useHostStyles, type App } from "@modelcontextprotocol/ext-apps/
 import { useRef, useState, type MouseEvent } from "react";
 import { name, version } from "../package.json";
 import { Feed, type FeedQuery, type Reading } from "../src/contract.ts";
-import { copy } from "./copy.ts";
+import { copyFor } from "./copy.ts";
 
 type Mode = "replace" | "append";
 type Request = { mode: Mode; query: FeedQuery };
@@ -33,6 +33,8 @@ export function useFeed() {
   });
   useHostStyles(app, app?.getHostContext());
   const host = app?.getHostCapabilities();
+  // The host says which language the reader uses; without that, their browser does.
+  const copy = copyFor(app?.getHostContext()?.locale ?? navigator.language);
 
   function settle(request: Request, result: ToolResult | null, shown: Feed | null) {
     const page = result && !result.isError ? Feed.safeParse(result.structuredContent).data : undefined;
@@ -68,6 +70,7 @@ export function useFeed() {
 
   return {
     feed,
+    copy,
     loading,
     visited,
     /** Which request went wrong: a whole new list, or more of the same one. */

@@ -8,6 +8,7 @@
  *   ?fail=2                   refuse the card's first two requests
  *   ?cancelled                cancel the tool call that opens the card
  *   ?tracks                   act like a server that remembers what the reader has seen
+ *   ?lang=pl                  tell the card the reader's language (the default is your browser's)
  *
  * Everything the card asks the host to do is shown at the bottom of the page and kept in `window.hostLog`.
  */
@@ -79,7 +80,7 @@ const bridge = new AppBridge(
   null,
   { name: "playground", version: "0.0.0" },
   { openLinks: {}, serverTools: {}, message: { text: {} }, updateModelContext: { text: {} } },
-  { hostContext: params.has("bare") ? { theme } : { theme, styles } },
+  { hostContext: { theme, locale: params.get("lang") ?? undefined, ...(params.has("bare") ? {} : { styles }) } },
 );
 
 let refusals = Number(params.get("fail") ?? 0);
