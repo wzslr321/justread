@@ -47,6 +47,7 @@ npm run dev
 | `src/curation.ts` | The brief an agent reads before it adds readings. |
 | `src/server.ts` | The MCP server. `show_readings` opens the card and `browse_readings` lists a focus for the model. With a shelf, `curation_brief` and `add_readings` let an agent fill the feed. |
 | `src/stdio.ts`, `src/worker.ts` | The entry points for Claude Desktop and for Cloudflare. |
+| `src/relay.ts` | Lets the desktop extension open a feed that lives on a Worker. |
 | `widget/` | The card. `feed.tsx` draws it, `use-feed.ts` talks to the host, `theme.css` maps the host's colours onto [shadcn/ui](https://ui.shadcn.com) tokens. |
 | `dev/` | The playground. |
 

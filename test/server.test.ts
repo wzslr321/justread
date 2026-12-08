@@ -144,3 +144,27 @@ test("with a key, the Worker is one reader's own: agents add readings and seen o
   await call("mark_seen", { ids: ["fresh-post"] });
   assert.equal((await shown()).readings[0]?.id, "metr-mergeable-patches");
 });
+
+test("the desktop server opens a reader's own feed and keeps its address to itself", { timeout: 30_000 }, async (t) => {
+  const worker = await localWorker({ ACCESS_KEY: { type: "plain_text", value: "open-sesame" } });
+  t.after(() => worker.dispose());
+  const desktop = async (feed: string) => {
+    const client = new Client({ name: "justread-test", version: "0.0.0" });
+    t.after(() => client.close());
+    const env = { ...process.env, JUSTREAD_FEED: feed } as Record<string, string>;
+    await client.connect(new StdioClientTransport({ command: process.execPath, args, env, stderr: "pipe" }));
+    return client;
+  };
+
+  const own = await desktop(new URL("/mcp/open-sesame", await worker.url).href);
+  assert.equal((await own.listTools()).tools.length, 5);
+  const [{ uri } = { uri: "" }] = (await own.listResources()).resources;
+  assert.match(JSON.stringify(await own.readResource({ uri })), /<!doctype html>/i);
+  const post = { id: "fresh-post", topics: ["agent-evals"], source: "Ada", description: "Świeża myśl.", url: "https://example.com/post" };
+  await own.callTool({ name: "add_readings", arguments: { readings: [post] } });
+  const feed = Feed.parse((await own.callTool({ name: "show_readings", arguments: {} })).structuredContent);
+  assert.equal(feed.readings[0]?.id, "fresh-post");
+
+  const lost = await desktop("https://127.0.0.1:9/mcp/secret-key");
+  await assert.rejects(lost.listTools(), (error: Error) => /could not reach your feed/.test(error.message) && !/secret-key/.test(error.message));
+});
