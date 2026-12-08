@@ -59,6 +59,22 @@ test("opens with three readings and loads the rest as the reader scrolls", async
   assert.equal(titles.length, 15);
   assert.equal(new Set(titles).size, 15);
   assert.deepEqual(problems, []);
+  assert.equal(await page.evaluate(() => JSON.stringify((window as any).hostLog).includes("seen")), false, "nobody keeps track");
+});
+
+test("tells a server that keeps track which shorts went by and which articles were opened", async () => {
+  const { page, card, asked } = await open("?tracks");
+  const article = card.locator("ol > li").first();
+  await article.getByRole("heading").waitFor();
+
+  // Reaching the end of the page means the shorts on it are done. The unopened article stays for later.
+  await card.getByRole("button", { name: "Pokaż kolejne" }).scrollIntoViewIfNeeded();
+  assert.deepEqual((await asked("seen"))[0]?.detail, { ids: ["what-counts-as-done", "infra-noise"] });
+
+  await article.click({ position: { x: 20, y: 20 } });
+  await page.waitForFunction(() => JSON.stringify((window as any).hostLog).includes('"ids":["metr-mergeable-patches"]'));
+  const reported = (await asked("seen")).flatMap((report) => report.detail.ids);
+  assert.equal(new Set(reported).size, reported.length, "each reading is reported once");
 });
 
 test("switches focus and time limit, and tells the model what is on screen", async () => {

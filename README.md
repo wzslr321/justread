@@ -18,7 +18,12 @@ For an open request the feed follows your profile. For a specific question, Clau
 
 ## Use it on your phone
 
-Claude on mobile connects to an HTTPS MCP server. You can host the included Worker once and share its `/mcp` URL with your team. The Worker serves the collection you deploy. Personal files and SSH providers work in the desktop extension. [Set up a remote connector](docs/sharing.md)
+Claude on mobile connects to an HTTPS MCP server, and the included Cloudflare Worker is one. It runs in two ways.
+
+- **Your own feed.** With an access key, the Worker keeps one reader's shelf. An agent adds readings on a schedule, the feed opens with the newest ones and what you have seen does not come back. [Run your own feed](docs/own-feed.md)
+- **A shared collection.** Without a key, anyone with the `/mcp` URL can read the collection you deploy, and nobody can change it. [Share a collection](docs/sharing.md)
+
+Personal files and SSH providers work in the desktop extension.
 
 ## Develop
 
@@ -38,7 +43,9 @@ npm run dev
 | `src/contract.ts` | The shapes the server, the card and the tests share: a reading, a query, a feed. |
 | `src/library.ts` | The profile and catalogue formats, and the rules that pick and order readings. |
 | `src/config.ts` | Loads a personal profile or catalogue from a file or a command. |
-| `src/server.ts` | The MCP server. `show_readings` opens the card; `browse_readings` lists a focus for the model. |
+| `src/shelf.ts` | A reader's own shelf in a key-value store: readings an agent added and what the reader has seen. |
+| `src/curation.ts` | The brief an agent reads before it adds readings. |
+| `src/server.ts` | The MCP server. `show_readings` opens the card and `browse_readings` lists a focus for the model. With a shelf, `curation_brief` and `add_readings` let an agent fill the feed. |
 | `src/stdio.ts`, `src/worker.ts` | The entry points for Claude Desktop and for Cloudflare. |
 | `widget/` | The card. `feed.tsx` draws it, `use-feed.ts` talks to the host, `theme.css` maps the host's colours onto [shadcn/ui](https://ui.shadcn.com) tokens. |
 | `dev/` | The playground. |

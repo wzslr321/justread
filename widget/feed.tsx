@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useId, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useEffectEvent, useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -18,12 +18,13 @@ const tidy = (text: string) => text.replace(/(?<=^|\s)([aiouwz])\s/gi, "$1 ");
 type RowProps = {
   reading: Reading;
   visited: boolean;
+  onRead: (id: string) => void;
   onOpen: (event: MouseEvent, url: string, id?: string) => void;
   onDiscuss?: (reading: Reading) => void;
 };
 
 export function ReadingFeed() {
-  const { feed, loading, failed, visited, retry, filter, more, open, discuss } = useFeed();
+  const { feed, loading, failed, visited, retry, filter, more, end, read, open, discuss } = useFeed();
 
   if (!feed) {
     return <main className="py-1">{failed ? <Failure onRetry={retry} /> : <Placeholders count={3} />}</main>;
@@ -45,6 +46,7 @@ export function ReadingFeed() {
                 key={reading.id}
                 reading={reading}
                 visited={visited.has(reading.id)}
+                onRead={read}
                 onOpen={open}
                 onDiscuss={discuss}
               />
@@ -60,11 +62,9 @@ export function ReadingFeed() {
       ) : loading ? null : feed.more ? (
         <More onMore={more} />
       ) : (
-        <p className={cn(RAIL, "text-sm text-muted-foreground")}>
-          <span className={BESIDE_RAIL}>
-            {feed.readings.length ? copy.end(feed.maxMinutes) : feed.maxMinutes ? copy.nothingFits : copy.nothingYet}
-          </span>
-        </p>
+        <End onEnd={end}>
+          {feed.readings.length ? copy.end(feed.maxMinutes) : feed.maxMinutes ? copy.nothingFits : copy.nothingYet}
+        </End>
       )}
     </main>
   );
@@ -140,7 +140,7 @@ function Short({ reading, visited, onOpen, onDiscuss }: RowProps) {
 }
 
 /** An article shows what it is about. A tap anywhere on it opens the note; the original is one more tap away. */
-function Article({ reading, visited, onOpen, onDiscuss }: RowProps) {
+function Article({ reading, visited, onRead, onOpen, onDiscuss }: RowProps) {
   const [expanded, setExpanded] = useState(false);
   const note = useId();
 
@@ -156,7 +156,10 @@ function Article({ reading, visited, onOpen, onDiscuss }: RowProps) {
                 aria-expanded={expanded}
                 aria-controls={note}
                 className="rounded-sm text-left outline-none after:absolute after:inset-0 after:cursor-pointer focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                onClick={() => setExpanded(!expanded)}
+                onClick={() => {
+                  setExpanded(!expanded);
+                  onRead(reading.id);
+                }}
               >
                 {reading.title && tidy(reading.title)}
               </button>
@@ -225,7 +228,7 @@ function Byline({ reading, className }: { reading: Reading; className?: string }
 }
 
 /** Where a reading leads: its sources, the original, the chat. Quiet under a short, prominent under an open note. */
-function Next({ reading, quiet = false, onOpen, onDiscuss }: Omit<RowProps, "visited"> & { quiet?: boolean }) {
+function Next({ reading, quiet = false, onOpen, onDiscuss }: Pick<RowProps, "reading" | "onOpen" | "onDiscuss"> & { quiet?: boolean }) {
   const sources = reading.links ?? [];
   const link = { target: "_blank", rel: "noreferrer" };
   const button = cn("rounded-full pointer-coarse:h-10", quiet && "font-normal text-muted-foreground");
@@ -290,16 +293,23 @@ function Chevron({ className }: { className?: string }) {
   );
 }
 
-/** A real button, pressed for you when you scroll down to it. */
-function More({ onMore }: { onMore: () => void }) {
-  const button = useRef<HTMLButtonElement>(null);
-  const whenVisible = useEffectEvent(onMore);
+/** Calls back when the element it is attached to scrolls into view. */
+function useWhenVisible<Target extends Element>(callback: () => void) {
+  const target = useRef<Target>(null);
+  const whenVisible = useEffectEvent(callback);
 
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) => entry?.isIntersecting && whenVisible());
-    if (button.current) observer.observe(button.current);
+    if (target.current) observer.observe(target.current);
     return () => observer.disconnect();
   }, []);
+
+  return target;
+}
+
+/** A real button, pressed for you when you scroll down to it. */
+function More({ onMore }: { onMore: () => void }) {
+  const button = useWhenVisible<HTMLButtonElement>(onMore);
 
   return (
     <div className={RAIL}>
@@ -313,6 +323,14 @@ function More({ onMore }: { onMore: () => void }) {
         {copy.more}
       </Button>
     </div>
+  );
+}
+
+function End({ children, onEnd }: { children: ReactNode; onEnd: () => void }) {
+  return (
+    <p ref={useWhenVisible<HTMLParagraphElement>(onEnd)} className={cn(RAIL, "text-sm text-muted-foreground")}>
+      <span className={BESIDE_RAIL}>{children}</span>
+    </p>
   );
 }
 

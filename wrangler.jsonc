@@ -5,6 +5,7 @@
   "compatibility_flags": ["nodejs_compat"],
   "build": { "command": "npm run build" },
   "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }],
+  "kv_namespaces": [{ "binding": "SHELF" }],
   "workers_dev": true,
   "minify": true
 }
