@@ -250,6 +250,7 @@ test("the desktop server opens a reader's own feed and keeps its address to itse
   };
 
   const own = await desktop(new URL("/mcp/open-sesame", await worker.url).href);
+  assert.match(own.getInstructions() ?? "", /keep it fed as you work/, "the model is told to feed it here too");
   assert.equal((await own.listTools()).tools.length, 6);
   const [{ uri } = { uri: "" }] = (await own.listResources()).resources;
   assert.match(JSON.stringify(await own.readResource({ uri })), /<!doctype html>/i);

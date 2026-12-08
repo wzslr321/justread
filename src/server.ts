@@ -10,7 +10,7 @@ import metadata from "../package.json" with { type: "json" };
 const CARD = "ui://justread/feed.html";
 
 /** What a model does unasked for a reader who has a feed of their own. Hosts show this to the model in every chat. */
-const STANDING =
+export const STANDING =
   "JustRead is this person's own reading feed, and you keep it fed as you work with them. When a source you read during any task fits one of their focuses and is worth their time, add it with add_readings; call curation_brief first, once in a conversation. When they say what they want to read more or less of, update their focuses with set_focuses. If they have not chosen focuses yet, choose two or three for them from what you know about them, and say what you chose. Add only what you have read.";
 
 /** With fewer unread shorts than this in a focus, the model is asked to find more. */
