@@ -1,27 +1,33 @@
 import { registerAppResource, registerAppTool, RESOURCE_MIME_TYPE } from "@modelcontextprotocol/ext-apps/server";
 import { McpServer, type CallToolResult } from "@modelcontextprotocol/server";
-import { Feed, FeedQuery, type Reading } from "./contract.ts";
-import { candidates, selectFeed, type Library } from "./library.ts";
+import { Feed, FeedQuery, secondsToRead, type Reading } from "./contract.ts";
+import { candidates, LibraryError, selectFeed, type Library } from "./library.ts";
 import metadata from "../package.json" with { type: "json" };
 
 const CARD = "ui://justread/feed.html";
 const readOnly = { readOnlyHint: true, openWorldHint: false };
 
-const heading = (reading: Reading) =>
-  `${reading.id}: ${reading.title} (${reading.source}, ${reading.format}, ${reading.minutes} min)`;
+const oneLine = (text: string) => text.replace(/\s+/g, " ");
+
+/** One line the model can choose from: `id: title (source, format, time)`. */
+function heading(reading: Reading) {
+  const time = reading.minutes ? `${reading.minutes} min` : `short, ${secondsToRead(reading)} s`;
+  const facts = [reading.source, reading.format, time].filter(Boolean).join(", ");
+  return `${reading.id}: ${reading.title ?? oneLine(reading.description).slice(0, 80)} (${facts})`;
+}
 
 /** `loadLibrary` runs on every request, so a profile kept in a file or behind a command stays fresh. */
 export function createServer(cardHtml: string, loadLibrary: () => Library | Promise<Library>) {
   const server = new McpServer({ name: metadata.name, title: "JustRead", version: metadata.version });
 
-  // A broken profile is the reader's to fix; the chat only needs to know where to look.
+  // A broken profile is the reader's to fix. The chat hears what to fix; the details stay in the server log.
   async function withLibrary(use: (library: Library) => CallToolResult): Promise<CallToolResult> {
     try {
       return use(await loadLibrary());
     } catch (error) {
       console.error(error);
-      const text = "JustRead could not load its reading library. The server log has the reason.";
-      return { isError: true, content: [{ type: "text", text }] };
+      const reason = error instanceof LibraryError ? error.message : "The server log has the reason.";
+      return { isError: true, content: [{ type: "text", text: `JustRead could not load its reading library. ${reason}` }] };
     }
   }
 
@@ -69,7 +75,7 @@ export function createServer(cardHtml: string, loadLibrary: () => Library | Prom
         const text = [
           `Focus: ${focus.label} (${focus.id})`,
           ...(focus.context ? [`The reader says: ${focus.context}`] : []),
-          ...pool.map((reading) => `${heading(reading)}\n  ${reading.angle ?? reading.description}`),
+          ...pool.map((reading) => `${heading(reading)}\n  ${oneLine(reading.angle ?? reading.description)}`),
           ...(pool.length ? [] : ["No readings fit."]),
         ].join("\n");
         return { content: [{ type: "text", text }] };

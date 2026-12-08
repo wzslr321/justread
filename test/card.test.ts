@@ -68,13 +68,13 @@ test("switches focus and time limit, and tells the model what is on screen", asy
   assert.equal(await factories.getAttribute("aria-checked"), "true", "the pill answers before the server does");
   await card.getByRole("heading", { name: "Po co Stripe drugi agent, skoro pierwszy dowiózł integrację?" }).waitFor();
 
-  await card.getByRole("radio", { name: "do 5 min" }).click();
-  await card.getByText("To wszystko do 5 min w tym fokusie.").waitFor();
+  await card.getByRole("radio", { name: "do 1 min" }).click();
+  await card.getByText("To wszystko do 1 min w tym fokusie.").waitFor();
   assert.equal(await card.getByRole("heading").count(), 1);
   await card.getByRole("heading", { name: "Kto pilnuje wymagań, gdy agent może zmienić również test?" }).waitFor();
 
   const [latest] = (await asked("context")).slice(-1);
-  assert.match(latest!.detail.content[0].text, /software-factories.*up to 5 min[\s\S]*strongdm-held-out-stories/);
+  assert.match(latest!.detail.content[0].text, /software-factories.*up to 1 min[\s\S]*strongdm-held-out-stories/);
 });
 
 test("the newest tap wins when replies arrive late", async () => {
@@ -87,9 +87,9 @@ test("the newest tap wins when replies arrive late", async () => {
   await card.getByRole("heading").first().and(card.getByRole("heading", { name: /^Testy przeszły/ })).waitFor();
 });
 
-test("a tap opens the note; the original and the chat are one more tap away", async () => {
+test("an article opens its note on a tap; the original and the chat are one more tap away", async () => {
   const { card, asked } = await open();
-  const reading = card.getByRole("listitem").first();
+  const reading = card.locator("ol > li").first();
   const note = reading.getByText("Czworo maintainerów z trzech repozytoriów");
   assert.equal(await note.isVisible(), false);
 
@@ -107,10 +107,14 @@ test("a tap opens the note; the original and the chat are one more tap away", as
   assert.equal(await note.isVisible(), true, "the note stays open after both");
 });
 
-test("a synthesis lists its sources instead of one original", async () => {
+test("a short is there to read at once, with its sources or its original", async () => {
   const { card, asked } = await open();
-  const synthesis = card.getByRole("listitem").nth(1);
-  await synthesis.getByRole("button", { expanded: false }).click();
+  const [synthesis, post] = [card.locator("ol > li").nth(1), card.locator("ol > li").nth(2)];
+  assert.equal(await synthesis.getByText("W τ-bench klient może usłyszeć").isVisible(), true);
+  assert.equal(await synthesis.getByRole("button", { expanded: false }).count(), 0, "nothing to open");
+  assert.equal(await synthesis.getByText("35 sek").count() + (await synthesis.getByText("35", { exact: true }).count()), 1);
+  assert.equal(await post.getByRole("link", { name: "Otwórz oryginał" }).count(), 1);
+
   const sources = synthesis.getByRole("list", { name: "Źródła" }).getByRole("link");
   assert.equal(await sources.count(), 3);
   assert.equal(await synthesis.getByRole("link", { name: "Otwórz oryginał" }).count(), 0);
@@ -141,7 +145,7 @@ test("stands on its own in dark mode and without a host palette", async () => {
   const light = await open("?theme=light", devices["iPhone 13"]);
   await snapshot(light.page, "light");
   const dark = await open("?theme=dark", devices["iPhone 13"]);
-  await dark.card.getByRole("listitem").first().click({ position: { x: 20, y: 20 } });
+  await dark.card.locator("ol > li").first().click({ position: { x: 20, y: 20 } });
   await snapshot(dark.page, "dark");
 
   const bare = await open("?bare&theme=dark", devices["Desktop Chrome"]);

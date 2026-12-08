@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test, type TestContext } from "node:test";
 import { loadLibrary } from "../src/config.ts";
-import { selectFeed } from "../src/library.ts";
+import { LibraryError, selectFeed } from "../src/library.ts";
 import readings from "../readings.json" with { type: "json" };
 
 async function folder(t: TestContext) {
@@ -17,7 +17,10 @@ const profile = { focuses: [{ id: "field-notes", label: "Field notes", topics: [
 const note = ["Private prose", "```reading-profile", JSON.stringify(profile), "```"].join("\n");
 
 test("without a config, serves the starter library", async () => {
-  assert.equal(selectFeed(await loadLibrary(""), {}).focus, "agent-evals");
+  // Claude Desktop hands over its placeholder when the optional setting is left blank.
+  for (const blank of ["", "${user_config.reading_config}"]) {
+    assert.equal(selectFeed(await loadLibrary(blank), {}).focus, "agent-evals");
+  }
 });
 
 test("a profile can be JSON or a named block in a Markdown note", async (t) => {
@@ -29,9 +32,10 @@ test("a profile can be JSON or a named block in a Markdown note", async (t) => {
     assert.equal(feed.readings[0]?.id, "stripe-factory");
     assert.doesNotMatch(JSON.stringify(feed), /Private prose/);
   }
-  for (const invalid of ["{", '{"focuses":[]}', '{"focuses":[],"context":{"file":"other"}}', "plain note"]) {
+  for (const invalid of ["{", '{"focuses":[]}', '{"focuses":[],"context":{"file":"other"}}', "Private prose"]) {
     await writeFile(path, invalid);
-    await assert.rejects(loadLibrary(path));
+    // The reason is fit for the chat: it says what to fix and repeats nothing from the file.
+    await assert.rejects(loadLibrary(path), (error) => error instanceof LibraryError && !error.message.includes("Private"));
   }
 });
 

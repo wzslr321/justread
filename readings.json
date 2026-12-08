@@ -20,8 +20,7 @@
     "title": "Co właściwie obiecujesz, kiedy piszesz „agent zrobił zadanie”?",
     "source": "τ-bench, SWE-bench i METR",
     "format": "Synteza",
-    "minutes": 2,
-    "description": "W τ-bench klient może usłyszeć, że zmieniono rezerwację. Badacze sprawdzają bazę po rozmowie. Sprawdzają też powtarzalność: w badaniu z 2024 r. mniej niż jedna czwarta zadań sklepowych kończyła się sukcesem we wszystkich ośmiu próbach. SWE-bench wychodzi od zgłoszeń na GitHubie i ocenia poprawkę testami. METR dołożyło do tego niezależną ocenę maintainerów. W badanej próbce odrzuciliby oni około połowy poprawek agentów zaliczonych przez testy. To trzy osobne pytania do własnego evala. Czy w świecie zaszła obiecana zmiana? Jak często uda się ją powtórzyć? Czy odbiorca przyjmie rezultat w tej postaci? Możesz mieć dowód na pierwsze i wciąż potrzebować pomiaru dwóch pozostałych.",
+    "description": "W τ-bench klient może usłyszeć, że zmieniono rezerwację. Badacze sprawdzają bazę po rozmowie. Sprawdzają też powtarzalność: w badaniu z 2024 r. mniej niż jedna czwarta zadań sklepowych kończyła się sukcesem we wszystkich ośmiu próbach.\n\nSWE-bench wychodzi od zgłoszeń na GitHubie i ocenia poprawkę testami. METR dołożyło do tego niezależną ocenę maintainerów. W badanej próbce odrzuciliby oni około połowy poprawek agentów zaliczonych przez testy.\n\nTo trzy osobne pytania do własnego evala. Czy w świecie zaszła obiecana zmiana? Jak często uda się ją powtórzyć? Czy odbiorca przyjmie rezultat w tej postaci? Możesz mieć dowód na pierwsze i wciąż potrzebować pomiaru dwóch pozostałych.",
     "url": "https://arxiv.org/abs/2406.12045",
     "links": [
       {
@@ -47,8 +46,7 @@
     "title": "Sześć punktów procentowych ukrytych w konfiguracji maszyny",
     "source": "Anthropic Engineering",
     "format": "Krótka lektura",
-    "minutes": 1,
-    "description": "W Terminal-Bench 2.0 Anthropic potraktowało przydział CPU i pamięci jako twardy limit. Część kontenerów ginęła w połowie zadania. Przy trzykrotnym zapasie odsetek błędów infrastruktury spadł z 5,8% do 2,1%, a wzrost wyniku mieścił się jeszcze w granicach szumu. Dopiero większy zapas pozwolił agentowi stosować kosztowniejsze strategie, choćby uruchamiać pamięciożerne zestawy testów. Między skrajnymi konfiguracjami powstało 6 punktów procentowych różnicy. Jeśli zmieniasz model i maszynę w tym samym eksperymencie, sam wynik nie powie, która zmiana pomogła.",
+    "description": "W Terminal-Bench 2.0 Anthropic potraktowało przydział CPU i pamięci jako twardy limit. Część kontenerów ginęła w połowie zadania.\n\nPrzy trzykrotnym zapasie odsetek błędów infrastruktury spadł z 5,8% do 2,1%, a wzrost wyniku mieścił się jeszcze w granicach szumu. Dopiero większy zapas pozwolił agentowi stosować kosztowniejsze strategie, choćby uruchamiać pamięciożerne zestawy testów. Między skrajnymi konfiguracjami powstało 6 punktów procentowych różnicy.\n\nJeśli zmieniasz model i maszynę w tym samym eksperymencie, sam wynik nie powie, która zmiana pomogła.",
     "url": "https://www.anthropic.com/research/infrastructure-noise",
     "angle": "W Terminal-Bench 2.0 zmiana limitów CPU i pamięci zmieniła wynik tego samego modelu o 6 punktów procentowych. Eksperyment oddziela awarie kontenerów od dodatkowych strategii dostępnych przy wyższych limitach."
   },
@@ -60,8 +58,7 @@
     "title": "Czy „czterogodzinny agent” pracuje przez cztery godziny?",
     "source": "METR",
     "format": "Krótka lektura",
-    "minutes": 1,
-    "description": "METR mierzy długość zadania czasem pracy eksperta. Czterogodzinny horyzont przy progu 50% oznacza, że model ma około 50% szans ukończyć zadanie z badanej puli, które ekspert rozwiązuje w cztery godziny. Sam agent może skończyć znacznie szybciej. Na wykresie możesz porównać horyzonty dla progów 50% i 80%.",
+    "description": "METR mierzy długość zadania czasem pracy eksperta. Czterogodzinny horyzont przy progu 50% oznacza, że model ma około 50% szans ukończyć zadanie z badanej puli, które ekspert rozwiązuje w cztery godziny.\n\nSam agent może skończyć znacznie szybciej. Na wykresie możesz porównać horyzonty dla progów 50% i 80%.",
     "url": "https://metr.org/time-horizons/",
     "angle": "Jak odczytać z wykresu METR szansę ukończenia zadania o znanym czasie pracy eksperta?"
   },
@@ -164,8 +161,7 @@
     "title": "Jedno zdanie w prompcie kazało agentowi zgadywać nazwy kolumn",
     "source": "Simon Willison",
     "format": "Krótki wpis autora",
-    "minutes": 1,
-    "description": "W eksperymencie z Datasette Agent lista tabel nie zawierała nazw kolumn. Tymczasem prompt odradzał ponowne pytanie o znany już schemat. Z zapisu przebiegu wynikało, że model zgadywał nazwy, dostawał błąd SQL i próbował ponownie. Raport agenta podsuwa dwie poprawki. Można dodać nazwy kolumn do listy tabel albo pozwolić modelowi ponownie sprawdzić schemat.",
+    "description": "W eksperymencie z Datasette Agent lista tabel nie zawierała nazw kolumn. Tymczasem prompt odradzał ponowne pytanie o znany już schemat. Z zapisu przebiegu wynikało, że model zgadywał nazwy, dostawał błąd SQL i próbował ponownie.\n\nRaport agenta podsuwa dwie poprawki. Można dodać nazwy kolumn do listy tabel albo pozwolić modelowi ponownie sprawdzić schemat.",
     "url": "https://simonwillison.net/2026/Jul/2/dspy-datasette-agent-prompts/",
     "angle": "Praktyczny przykład z produkcyjnego promptu. Analiza błędów SQL łączy zgadywanie schematu tabel z brakującymi nazwami kolumn."
   },
@@ -177,8 +173,7 @@
     "title": "Zmieniasz kryterium oceny. Czy musisz znowu płacić za wszystkie wywołania?",
     "source": "Simon Willison",
     "format": "Krótki wpis autora",
-    "minutes": 2,
-    "description": "W smevals wykonanie zadania zapisuje przebieg. Osobne polecenie uruchamia na nim bieżące kryteria oceny. Gdy zmieniasz wymaganie wobec wyniku, możesz ponownie ocenić zebrane odpowiedzi i porównać oceny bez generowania ich od nowa. Willison pokazuje też statyczny raport z własnej małej próby na haiku.",
+    "description": "W smevals wykonanie zadania zapisuje przebieg. Osobne polecenie uruchamia na nim bieżące kryteria oceny.\n\nGdy zmieniasz wymaganie wobec wyniku, możesz ponownie ocenić zebrane odpowiedzi i porównać oceny bez generowania ich od nowa. Willison pokazuje też statyczny raport z własnej małej próby na haiku.",
     "url": "https://simonwillison.net/2026/Jul/31/smevals/",
     "angle": "Rozdzielenie generowania i oceny pozwala porównać wersje kryteriów na dokładnie tych samych odpowiedziach oraz ponownie wykorzystać zapisane przebiegi."
   },
@@ -190,8 +185,7 @@
     "title": "Co zrobić, gdy LLM judge i człowiek regularnie się rozmijają?",
     "source": "Hamel Husain i Shreya Shankar",
     "format": "Krótki wpis autorów",
-    "minutes": 2,
-    "description": "Autorzy proponują oznaczyć ręcznie przykłady poprawne i błędne, następnie obejrzeć konkretne rozbieżności. Jeśli sam ekspert waha się nad werdyktem, warto doprecyzować kryterium. Jeśli decyzje są jasne, można sprawdzić, jaki kontekst miał ekspert, a którego zabrakło sędziemu. Własny judge ma wtedy jedno określone zadanie, np. wykryć niepotrzebną eskalację.",
+    "description": "Autorzy proponują oznaczyć ręcznie przykłady poprawne i błędne, następnie obejrzeć konkretne rozbieżności.\n\nJeśli sam ekspert waha się nad werdyktem, warto doprecyzować kryterium. Jeśli decyzje są jasne, można sprawdzić, jaki kontekst miał ekspert, a którego zabrakło sędziemu. Własny judge ma wtedy jedno określone zadanie, np. wykryć niepotrzebną eskalację.",
     "url": "https://hamel.dev/blog/posts/evals-faq/what-should-i-do-when-i-cant-get-my-llm-judge-to-agree-with-human-reviewers.html",
     "angle": "Kalibracja sędziego na etykietach eksperta. Analiza rozbieżności pomaga rozdzielić brak kontekstu od niejasnej definicji sukcesu."
   },
@@ -231,8 +225,7 @@
     "title": "Kto pilnuje wymagań, gdy agent może zmienić również test?",
     "source": "Justin McCarthy · StrongDM",
     "format": "Krótka lektura",
-    "minutes": 1,
-    "description": "W StrongDM zespół zaczął opisywać oczekiwania użytkownika jako scenariusze i często przechowywać je poza repozytorium rozwijanym przez agenta. Jeden scenariusz może dopuścić kilka poprawnych dróg. Zespół ogląda wiele przebiegów i ocenia, w ilu z nich użytkownik otrzymał to, czego potrzebował. To relacja twórców z własnego procesu. Nadaje się do przemyślenia szczególnie wtedy, gdy te same narzędzia mogą zmieniać implementację i jej testy.",
+    "description": "W StrongDM zespół zaczął opisywać oczekiwania użytkownika jako scenariusze i często przechowywać je poza repozytorium rozwijanym przez agenta. Jeden scenariusz może dopuścić kilka poprawnych dróg. Zespół ogląda wiele przebiegów i ocenia, w ilu z nich użytkownik otrzymał to, czego potrzebował.\n\nTo relacja twórców z własnego procesu. Nadaje się do przemyślenia szczególnie wtedy, gdy te same narzędzia mogą zmieniać implementację i jej testy.",
     "url": "https://factory.strongdm.ai/",
     "angle": "Niezależne scenariusze akceptacyjne dają fabryce oprogramowania osobny punkt odniesienia, gdy agent edytuje kod wraz z testami."
   },
@@ -244,8 +237,7 @@
     "title": "Dwie metryki o niemal tej samej nazwie potrafią dać 80% i 30%",
     "source": "HumanEval i τ-bench",
     "format": "Synteza",
-    "minutes": 2,
-    "description": "Wyobraź sobie dziesięć zadań i po trzy próby wykonania każdego. Dla ośmiu zadań przynajmniej jedna próba się udała. Tylko dla trzech udały się wszystkie. W tym przykładzie udział pierwszej grupy wynosi 80%, a drugiej 30%. HumanEval używa pass@k do pytania o co najmniej jedno działające rozwiązanie wśród k kandydatów. Autorzy τ-bench wprowadzili pass^k, by sprawdzić, czy agent dowiezie za każdym razem. Kiedy możesz uruchomić testy i wybrać rozwiązanie, interesuje Cię pierwszy przypadek. Kiedy klient trafia na agenta tylko raz i oczekuje powtarzalnej obsługi, drugi odsłania koszt losowego niepowodzenia.",
+    "description": "Wyobraź sobie dziesięć zadań i po trzy próby wykonania każdego. Dla ośmiu zadań przynajmniej jedna próba się udała. Tylko dla trzech udały się wszystkie. W tym przykładzie udział pierwszej grupy wynosi 80%, a drugiej 30%.\n\nHumanEval używa pass@k do pytania o co najmniej jedno działające rozwiązanie wśród k kandydatów. Autorzy τ-bench wprowadzili pass^k, by sprawdzić, czy agent dowiezie za każdym razem.\n\nKiedy możesz uruchomić testy i wybrać rozwiązanie, interesuje Cię pierwszy przypadek. Kiedy klient trafia na agenta tylko raz i oczekuje powtarzalnej obsługi, drugi odsłania koszt losowego niepowodzenia.",
     "url": "https://arxiv.org/abs/2107.03374",
     "angle": "Porównanie pass@k i pass^k na policzalnym przykładzie. Jedna metryka nagradza znalezienie rozwiązania w kilku losowaniach, druga mierzy niezawodność między próbami.",
     "links": [

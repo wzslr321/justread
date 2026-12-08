@@ -5,6 +5,7 @@ export const copy = {
   focus: "Fokus",
   timeLimit: "Limit czasu",
   upTo: (minutes: number) => `do ${minutes} min`,
+  seconds: "sek",
   minutes: "min",
   hours: "godz.",
   open: "Otwórz oryginał",
@@ -17,5 +18,8 @@ export const copy = {
   nothingYet: "W tym fokusie nie ma jeszcze lektur.",
   failed: "Nie udało się pobrać lektur.",
   retry: "Spróbuj ponownie",
-  ask: (reading: Reading) => `Opowiedz mi, co jest najważniejsze w „${reading.title}” (${reading.url}).`,
+  ask: (reading: Reading) =>
+    reading.title
+      ? `Opowiedz mi, co jest najważniejsze w „${reading.title}” (${reading.url}).`
+      : `Opowiedz mi więcej o tym wpisie: ${reading.source}, ${reading.url}.`,
 };

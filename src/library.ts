@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { Focus, id, Reading, type Feed, type FeedQuery } from "./contract.ts";
+import { Focus, id, Reading, secondsToRead, type Feed, type FeedQuery } from "./contract.ts";
 
 const distinct = (items: { id: string }[]) => new Set(items.map((item) => item.id)).size === items.length;
 
@@ -27,8 +27,18 @@ const Catalogue = z.array(Reading).refine(distinct, "Two readings share an id.")
 
 export type Library = { profile: z.infer<typeof Profile>; readings: Reading[] };
 
+/** A problem with the reader's own files, worded so that it is safe to show in the chat. */
+export class LibraryError extends Error {}
+
 export function openLibrary(profile: unknown, readings: unknown): Library {
-  return { profile: Profile.parse(profile), readings: Catalogue.parse(readings) };
+  return { profile: check("profile", Profile, profile), readings: check("catalogue", Catalogue, readings) };
+}
+
+/** Says which fields are wrong without repeating what they hold. */
+function check<Shape extends z.ZodType>(name: string, shape: Shape, input: unknown): z.infer<Shape> {
+  const result = shape.safeParse(input);
+  if (result.success) return result.data;
+  throw new LibraryError(`The ${name} is not valid.\n${z.prettifyError(result.error)}`);
 }
 
 const PAGE_SIZE = 3;
@@ -43,12 +53,13 @@ export function candidates({ profile, readings }: Library, query: FeedQuery) {
 
   const topics = focus.topics ?? [focus.id];
   const hidden = new Set([...profile.read, ...(query.exclude ?? [])]);
+  const seconds = (query.maxMinutes ?? Infinity) * 60;
   const first = [...(query.ids ?? []), ...focus.picks];
   const rank = (reading: Reading) => (first.includes(reading.id) ? first.indexOf(reading.id) : first.length);
 
   const pool = readings
     .filter((reading) => focus.picks.includes(reading.id) || reading.topics.some((topic) => topics.includes(topic)))
-    .filter((reading) => !hidden.has(reading.id) && reading.minutes <= (query.maxMinutes ?? Infinity))
+    .filter((reading) => !hidden.has(reading.id) && secondsToRead(reading) <= seconds)
     .sort((a, b) => rank(a) - rank(b));
 
   return { focus, pool };
