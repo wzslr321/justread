@@ -14,4 +14,4 @@ npm run deploy
 
 To change what the team reads, edit `readings.json` and `profile.example.json`, then deploy again. For local testing, `npm run preview:worker` starts the same `/mcp` endpoint on your machine.
 
-The endpoint speaks the standard MCP Apps protocol. In ChatGPT workspaces that allow custom MCP servers, use the same URL with no authentication. Claude is the primary client for this release. [ChatGPT setup and availability](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt)
+The endpoint speaks the standard MCP Apps protocol. In ChatGPT workspaces that allow custom MCP servers, use the same URL with no authentication. Claude is the primary client for the pilot. [ChatGPT setup and availability](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt)

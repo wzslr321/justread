@@ -1,6 +1,6 @@
 {
   "name": "justread",
-  "version": "0.4.0",
+  "version": "0.0.0",
   "private": true,
   "description": "Browse readings in Claude by interest and time available.",
   "type": "module",

@@ -4,7 +4,6 @@ on:
   pull_request:
   push:
     branches: [main]
-    tags: ['v*']
 
 permissions:
   contents: read
@@ -27,36 +26,15 @@ jobs:
           unzip -q dist/justread.mcpb -d "$RUNNER_TEMP/justread"
           JUSTREAD_EXTENSION_DIR="$RUNNER_TEMP/justread" node --import tsx --test --test-name-pattern='desktop server' test/server.test.ts
       - run: npx wrangler deploy --dry-run
-      - name: Verify release tag
-        if: startsWith(github.ref, 'refs/tags/')
-        run: node -e 'if (process.env.GITHUB_REF_NAME !== "v" + require("./package.json").version) process.exit(1)'
       - name: Checksum the desktop extension
+        if: github.ref == 'refs/heads/main'
         working-directory: dist
         run: sha256sum justread.mcpb > SHA256SUMS
       - uses: actions/upload-artifact@v7.0.2
-        if: startsWith(github.ref, 'refs/tags/')
+        if: github.ref == 'refs/heads/main'
         with:
           name: desktop
           path: |
             dist/justread.mcpb
             dist/SHA256SUMS
           if-no-files-found: error
-
-  release:
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
-    needs: check
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v8.0.2
-        with:
-          name: desktop
-      - run: sha256sum --check SHA256SUMS
-      - name: Publish desktop extension
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create "$GITHUB_REF_NAME" justread.mcpb SHA256SUMS \
-            --repo "$GITHUB_REPOSITORY" --verify-tag --title "JustRead $GITHUB_REF_NAME" \
-            --notes 'Download `justread.mcpb` and open it in Claude Desktop. Leave the optional profile blank to try the included reading collection.'
